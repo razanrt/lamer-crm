@@ -1,0 +1,1396 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0f2318">
+<title>La Mer CRM · GCC</title>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;500;600&family=Jost:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@3.29.0/dist/tabler-icons.min.css">
+<style>
+:root{
+  --deep:#0f2318;--forest:#1a3828;--mid:#2a5440;--sage:#3d7058;--mist:#6a9e82;
+  --foam:#a8cbb8;--veil:#d4e8dc;--pearl:#f0f5f2;--ivory:#faf9f6;
+  --gold:#b8975a;--gold-lt:#d4b87a;--gold-pale:#f0e6cc;--amber:#7a5a1a;
+  --red:#c0392b;--red-lt:#fdeaea;--blue:#1a3d6b;--blue-lt:#e8f0fb;
+  --text:#0f2318;--text-mid:#2a4a38;--text-lt:#5a7a68;--text-xs:#8aaa98;
+  --border:rgba(15,35,24,0.09);--border-md:rgba(15,35,24,0.16);
+  --r:10px;--r-lg:16px;
+  --shadow:0 1px 10px rgba(15,35,24,0.07);
+  --h-top:54px;--h-nav:60px;
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;}
+html,body{height:100%;font-family:'Jost',sans-serif;background:var(--ivory);color:var(--text);font-size:14px;overflow:hidden;}
+button{font-family:'Jost',sans-serif;cursor:pointer;}
+input,select,textarea{font-family:'Jost',sans-serif;}
+::-webkit-scrollbar{width:3px;height:3px;}
+::-webkit-scrollbar-thumb{background:var(--foam);border-radius:2px;}
+
+/* ── SPLASH / LOGIN ── */
+#splash{position:fixed;inset:0;background:var(--deep);display:flex;flex-direction:column;align-items:center;justify-content:center;z-index:999;padding:32px 24px;}
+.splash-logo{font-family:'Cormorant Garamond',serif;font-size:42px;font-weight:300;color:#fff;letter-spacing:3px;margin-bottom:4px;}
+.splash-sub{font-size:10px;letter-spacing:5px;text-transform:uppercase;color:var(--gold);margin-bottom:40px;}
+.login-card{background:rgba(255,255,255,0.06);border:1px solid rgba(255,255,255,0.12);border-radius:20px;padding:28px 24px;width:100%;max-width:400px;}
+.login-card h2{font-family:'Cormorant Garamond',serif;font-size:22px;color:#fff;font-weight:400;margin-bottom:4px;}
+.login-card p{font-size:12px;color:rgba(255,255,255,0.4);margin-bottom:22px;}
+.role-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:20px;}
+.r-card{border:1.5px solid rgba(255,255,255,0.15);border-radius:var(--r);padding:14px 12px;cursor:pointer;text-align:center;transition:all 0.2s;}
+.r-card i{font-size:22px;display:block;margin-bottom:6px;color:rgba(255,255,255,0.4);}
+.r-card span{font-size:10px;letter-spacing:1.5px;text-transform:uppercase;color:rgba(255,255,255,0.4);font-weight:500;}
+.r-card.sel{border-color:var(--sage);background:rgba(61,112,88,0.2);}
+.r-card.sel i,.r-card.sel span{color:#fff;}
+.r-card.sel-a{border-color:var(--gold);background:rgba(184,151,90,0.15);}
+.r-card.sel-a i,.r-card.sel-a span{color:var(--gold-lt);}
+.fl{font-size:9.5px;letter-spacing:2px;text-transform:uppercase;color:rgba(255,255,255,0.35);font-weight:500;display:block;margin-bottom:5px;}
+.fl.dk{color:var(--text-xs);}
+.lf{margin-bottom:14px;}
+.lf input,.lf select{width:100%;background:rgba(255,255,255,0.07);border:1px solid rgba(255,255,255,0.15);border-radius:var(--r);padding:11px 13px;color:#fff;font-size:13px;outline:none;}
+.lf input::placeholder{color:rgba(255,255,255,0.3);}
+.lf select option{background:var(--forest);color:#fff;}
+.lf input:focus,.lf select:focus{border-color:var(--sage);}
+.login-btn{width:100%;background:var(--sage);color:white;border:none;padding:14px;border-radius:var(--r);font-size:11px;letter-spacing:2.5px;text-transform:uppercase;margin-top:6px;transition:background 0.2s;}
+.login-btn:active{background:var(--mid);}
+
+/* ── MAIN APP ── */
+#app{display:none;height:100vh;flex-direction:column;}
+/* topbar */
+.topbar{height:var(--h-top);background:var(--deep);display:flex;align-items:center;padding:0 16px;gap:12px;flex-shrink:0;position:relative;z-index:40;}
+.topbar-brand{font-family:'Cormorant Garamond',serif;font-size:20px;color:#fff;letter-spacing:1px;flex:1;}
+.topbar-brand span{display:block;font-family:'Jost',sans-serif;font-size:9px;letter-spacing:3px;color:var(--gold);text-transform:uppercase;margin-top:-2px;}
+.topbar-store{display:flex;align-items:center;gap:5px;background:rgba(255,255,255,0.09);border:1px solid rgba(255,255,255,0.12);border-radius:8px;padding:6px 11px;font-size:11px;color:rgba(255,255,255,0.75);cursor:pointer;white-space:nowrap;}
+.topbar-store i{font-size:13px;color:var(--gold);}
+.topbar-icon{width:36px;height:36px;border-radius:50%;background:rgba(255,255,255,0.08);border:none;display:flex;align-items:center;justify-content:center;color:rgba(255,255,255,0.65);font-size:18px;position:relative;flex-shrink:0;}
+.notif-dot{position:absolute;top:5px;right:5px;width:7px;height:7px;background:var(--gold);border-radius:50%;border:1.5px solid var(--deep);}
+
+/* content */
+.content-area{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:16px 14px 80px;}
+
+/* bottom nav */
+.bottom-nav{height:var(--h-nav);background:var(--white,#fff);border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-around;position:fixed;bottom:0;left:0;right:0;z-index:40;padding-bottom:env(safe-area-inset-bottom);}
+.bn-item{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:6px 12px;border-radius:12px;transition:all 0.18s;min-width:52px;}
+.bn-item i{font-size:22px;color:var(--text-xs);}
+.bn-item span{font-size:9px;letter-spacing:0.5px;text-transform:uppercase;color:var(--text-xs);font-weight:500;}
+.bn-item.active i{color:var(--sage);}
+.bn-item.active span{color:var(--sage);}
+.bn-item.active{background:rgba(61,112,88,0.07);}
+.bn-more-btn{display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;padding:6px 12px;}
+.bn-more-btn i{font-size:22px;color:var(--text-xs);}
+.bn-more-btn span{font-size:9px;letter-spacing:0.5px;text-transform:uppercase;color:var(--text-xs);font-weight:500;}
+
+/* pages */
+.page{display:none;}
+.page.active{display:block;animation:fadeUp 0.22s ease;}
+@keyframes fadeUp{from{opacity:0;transform:translateY(8px);}to{opacity:1;transform:translateY(0);}}
+
+/* common components */
+.page-title{font-family:'Cormorant Garamond',serif;font-size:22px;font-weight:400;color:var(--deep);margin-bottom:2px;}
+.page-sub{font-size:11px;color:var(--text-xs);margin-bottom:16px;}
+.ph{display:flex;align-items:center;justify-content:space-between;margin-bottom:16px;flex-wrap:wrap;gap:8px;}
+.card{background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);padding:16px;box-shadow:var(--shadow);margin-bottom:14px;}
+.card-label{font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:var(--text-xs);font-weight:600;margin-bottom:12px;}
+.card-label.s{font-family:'Cormorant Garamond',serif;font-size:15px;letter-spacing:0;color:var(--text-mid);text-transform:none;margin-bottom:11px;}
+
+/* kpis */
+.kpi-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:14px;}
+.kpi{background:#fff;border:1px solid var(--border);border-radius:var(--r-lg);padding:14px 16px;position:relative;overflow:hidden;}
+.kpi::before{content:'';position:absolute;top:0;left:0;right:0;height:3px;border-radius:var(--r-lg) var(--r-lg) 0 0;}
+.kpi.cg::before{background:var(--sage);}.kpi.co::before{background:var(--gold);}
+.kpi.ct::before{background:var(--mist);}.kpi.cd::before{background:var(--deep);}
+.kpi-l{font-size:9px;letter-spacing:2px;text-transform:uppercase;color:var(--text-xs);margin-bottom:7px;}
+.kpi-v{font-family:'Cormorant Garamond',serif;font-size:24px;font-weight:500;color:var(--deep);line-height:1;}
+.kpi-m{font-size:10.5px;color:var(--text-xs);margin-top:5px;}
+.up{color:#1a7a44;font-weight:600;}.dn{color:var(--red);font-weight:600;}
+
+/* buttons */
+.btn{display:inline-flex;align-items:center;gap:5px;padding:9px 16px;border-radius:var(--r);font-size:12px;border:none;font-weight:500;transition:all 0.16s;}
+.btn-p{background:var(--deep);color:#fff;}.btn-p:active{background:var(--forest);}
+.btn-g{background:transparent;color:var(--text-mid);border:1px solid var(--border-md);}.btn-g:active{background:var(--pearl);}
+.btn-gold{background:var(--gold);color:#fff;}
+.btn-full{width:100%;justify-content:center;padding:13px;}
+.btn-sm{padding:6px 12px;font-size:11px;}
+.btn-wa{background:#25d366;color:#fff;display:inline-flex;align-items:center;gap:5px;padding:7px 13px;border-radius:var(--r);font-size:12px;border:none;font-weight:500;}
+
+/* table */
+.tbl-wrap{overflow-x:auto;-webkit-overflow-scrolling:touch;}
+table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:400px;}
+th{padding:8px 12px;background:var(--pearl);color:var(--text-lt);font-size:9px;letter-spacing:1.8px;text-transform:uppercase;font-weight:600;border-bottom:1px solid var(--border);white-space:nowrap;text-align:left;}
+td{padding:10px 12px;border-bottom:1px solid var(--border);vertical-align:middle;}
+tr:last-child td{border-bottom:none;}
+.tn{display:flex;align-items:center;gap:8px;}
+
+/* avatar */
+.av{width:30px;height:30px;border-radius:50%;background:var(--veil);display:inline-flex;align-items:center;justify-content:center;font-size:10px;font-weight:700;color:var(--forest);flex-shrink:0;}
+.av.g{background:var(--gold-pale);color:var(--amber);}
+.av.lg{width:44px;height:44px;font-size:14px;}
+
+/* badges */
+.badge{display:inline-flex;align-items:center;padding:3px 9px;border-radius:20px;font-size:10px;font-weight:600;white-space:nowrap;}
+.bg{background:#e2f5eb;color:#166534;}.bo{background:var(--gold-pale);color:var(--amber);}
+.bt{background:#e0f2ee;color:#065f46;}.bb{background:var(--blue-lt);color:var(--blue);}
+.br{background:var(--red-lt);color:var(--red);}.bx{background:var(--pearl);color:var(--text-lt);}
+
+/* forms */
+.fg{display:flex;flex-direction:column;gap:5px;margin-bottom:12px;}
+.fg:last-child{margin-bottom:0;}
+.fg2{display:grid;grid-template-columns:1fr 1fr;gap:10px;}
+.fg2 .fg{margin-bottom:0;}
+input[type=text],input[type=email],input[type=tel],input[type=date],input[type=number],select,textarea{
+  border:1px solid var(--border-md);border-radius:var(--r);padding:10px 13px;
+  font-size:14px;color:var(--text);background:#fff;outline:none;
+  transition:border 0.16s;width:100%;-webkit-appearance:none;}
+input:focus,select:focus,textarea:focus{border-color:var(--sage);box-shadow:0 0 0 3px rgba(61,112,88,0.08);}
+textarea{resize:vertical;min-height:70px;}
+
+/* search bar */
+.search-bar{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid var(--border-md);border-radius:var(--r);padding:10px 13px;margin-bottom:12px;}
+.search-bar i{color:var(--text-xs);font-size:16px;flex-shrink:0;}
+.search-bar input{border:none;outline:none;flex:1;font-size:14px;color:var(--text);background:transparent;}
+
+/* misc */
+.divider{border:none;border-top:1px solid var(--border);margin:12px 0;}
+.cp{font-size:10px;padding:2px 8px;border-radius:10px;background:var(--pearl);color:var(--text-lt);font-weight:500;}
+.prog{height:4px;background:var(--veil);border-radius:2px;overflow:hidden;margin-top:6px;}
+.prog-fill{height:100%;background:var(--sage);border-radius:2px;}
+.prog-fill.o{background:var(--gold);}
+.prog-fill.r{background:var(--red);}
+.row{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--border);}
+.row:last-child{border-bottom:none;}
+.section-sep{font-size:9px;letter-spacing:2.5px;text-transform:uppercase;color:var(--text-xs);font-weight:600;padding:14px 0 6px;border-top:1px solid var(--border);margin-top:14px;}
+
+/* modals / drawer */
+.overlay{display:none;position:fixed;inset:0;background:rgba(15,35,24,0.45);z-index:100;align-items:flex-end;justify-content:center;}
+.overlay.open{display:flex;animation:fadeIn 0.18s ease;}
+@keyframes fadeIn{from{opacity:0;}to{opacity:1;}}
+.drawer{background:#fff;border-radius:20px 20px 0 0;width:100%;max-height:92vh;overflow-y:auto;-webkit-overflow-scrolling:touch;animation:slideUp 0.25s ease;padding-bottom:env(safe-area-inset-bottom);}
+@keyframes slideUp{from{transform:translateY(100%);}to{transform:translateY(0);}}
+.drawer-handle{width:36px;height:4px;background:var(--border-md);border-radius:2px;margin:12px auto 0;}
+.drawer-head{padding:14px 20px 12px;border-bottom:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;}
+.drawer-head h2{font-family:'Cormorant Garamond',serif;font-size:20px;font-weight:400;color:var(--deep);}
+.drawer-close{background:none;border:none;font-size:22px;color:var(--text-xs);padding:4px;border-radius:8px;line-height:1;}
+.drawer-body{padding:16px 20px;}
+.drawer-foot{padding:12px 20px;border-top:1px solid var(--border);display:flex;gap:10px;background:var(--pearl);border-radius:0;}
+
+/* menu drawer */
+.menu-item{display:flex;align-items:center;gap:12px;padding:13px 16px;border-radius:var(--r);cursor:pointer;transition:background 0.15s;}
+.menu-item:hover,.menu-item:active{background:var(--pearl);}
+.menu-item i{font-size:20px;color:var(--mist);width:24px;}
+.menu-item span{font-size:14px;color:var(--text-mid);}
+.menu-item.active-m i,.menu-item.active-m span{color:var(--sage);font-weight:500;}
+
+/* success screen */
+.success-screen{text-align:center;padding:32px 20px;}
+.success-icon{width:64px;height:64px;border-radius:50%;background:var(--veil);display:flex;align-items:center;justify-content:center;font-size:28px;color:var(--sage);margin:0 auto 16px;}
+
+/* inventory velocity bar */
+.vel-bar{display:flex;align-items:center;gap:8px;}
+.vel-dot{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+
+/* mobile filters */
+.filter-chips{display:flex;gap:7px;overflow-x:auto;padding-bottom:8px;margin-bottom:12px;-webkit-overflow-scrolling:touch;}
+.filter-chips::-webkit-scrollbar{display:none;}
+.chip{white-space:nowrap;padding:6px 14px;border-radius:20px;font-size:11px;font-weight:500;border:1.5px solid var(--border-md);color:var(--text-lt);cursor:pointer;background:#fff;flex-shrink:0;}
+.chip.on{background:var(--deep);color:#fff;border-color:var(--deep);}
+
+/* toast */
+.toast{position:fixed;bottom:calc(var(--h-nav) + 12px);left:50%;transform:translateX(-50%);background:var(--deep);color:#fff;padding:10px 20px;border-radius:20px;font-size:12px;font-weight:500;z-index:300;white-space:nowrap;pointer-events:none;opacity:0;transition:opacity 0.2s;}
+.toast.show{opacity:1;}
+
+/* whatsapp preview */
+.wa-bg{background:#e5ddd5;border-radius:12px;padding:14px;}
+.wa-bubble{background:#fff;border-radius:12px 12px 12px 2px;padding:11px 13px;max-width:85%;font-size:13px;line-height:1.65;box-shadow:0 1px 2px rgba(0,0,0,0.1);}
+.wa-time{font-size:10px;color:#999;text-align:right;margin-top:4px;}
+
+/* dashboard chart */
+.bar-chart{display:flex;align-items:flex-end;gap:5px;height:90px;}
+.bc-col{flex:1;display:flex;flex-direction:column;align-items:center;gap:4px;}
+.bc-bar{width:100%;border-radius:3px 3px 0 0;min-height:3px;}
+.bc-lbl{font-size:9px;color:var(--text-xs);}
+
+@media(min-width:600px){
+  .kpi-row{grid-template-columns:repeat(4,1fr);}
+  .fg2{grid-template-columns:1fr 1fr 1fr;}
+  .drawer{max-width:520px;border-radius:20px;align-self:center;margin:auto;}
+  .overlay{align-items:center;}
+  .bottom-nav{max-width:600px;left:50%;transform:translateX(-50%);border-radius:16px 16px 0 0;border:1px solid var(--border);}
+  .content-area{max-width:600px;margin:0 auto;}
+  .topbar{max-width:100%;}
+}
+</style>
+</head>
+<body>
+
+<!-- ══════════ SPLASH / LOGIN ══════════ -->
+<div id="splash">
+  <div class="splash-logo">La Mer</div>
+  <div class="splash-sub">GCC Retail CRM</div>
+  <div class="login-card">
+    <h2>Sign In</h2>
+    <p>Select your role and store to continue</p>
+    <div class="role-row">
+      <div class="r-card" id="rBA" onclick="selRole('BA')"><i class="ti ti-user-heart"></i><span>Beauty Advisor</span></div>
+      <div class="r-card" id="rAD" onclick="selRole('ADMIN')"><i class="ti ti-shield-half"></i><span>Admin</span></div>
+    </div>
+    <div class="lf"><label class="fl">Your Name</label><input id="ln-name" type="text" placeholder="Full name"></div>
+    <div class="lf"><label class="fl">Country</label>
+      <select id="ln-country" onchange="updateStores()">
+        <option value="">Select country…</option>
+        <option>UAE</option><option>KSA</option><option>Kuwait</option><option>Qatar</option><option>Bahrain</option><option>Oman</option>
+      </select>
+    </div>
+    <div class="lf"><label class="fl">Store</label><select id="ln-store"><option>Select country first…</option></select></div>
+    <button class="login-btn" onclick="doLogin()">Enter La Mer CRM →</button>
+  </div>
+</div>
+
+<!-- ══════════ APP SHELL ══════════ -->
+<div id="app">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="topbar-brand">La Mer <span>CRM · GCC</span></div>
+    <div class="topbar-store" onclick="openD('d-store')"><i class="ti ti-building-store"></i><span id="tb-store">Dubai Mall</span></div>
+    <button class="topbar-icon" onclick="openD('d-notif')" style="position:relative;"><i class="ti ti-bell"></i><div class="notif-dot"></div></button>
+    <button class="topbar-icon" onclick="openD('d-profile')"><i class="ti ti-user-circle" style="font-size:22px;"></i></button>
+  </div>
+
+  <!-- CONTENT -->
+  <div class="content-area" id="content-area">
+
+    <!-- ── DASHBOARD ── -->
+    <div class="page active" id="pg-dash">
+      <div class="ph">
+        <div><div class="page-title" id="dash-greet">Good morning</div><div class="page-sub" id="dash-date">Loading…</div></div>
+        <button class="btn btn-sm btn-g" onclick="openD('d-reports')"><i class="ti ti-chart-bar"></i> Reports</button>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi cg"><div class="kpi-l">Revenue Today</div><div class="kpi-v" id="kv-rev">AED 42,850</div><div class="kpi-m"><span class="up">▲ 12%</span> vs yesterday</div></div>
+        <div class="kpi co"><div class="kpi-l">Transactions</div><div class="kpi-v" id="kv-txn">38</div><div class="kpi-m"><span class="up">▲ 5</span> above target</div></div>
+        <div class="kpi ct"><div class="kpi-l">New Clients</div><div class="kpi-v" id="kv-new">11</div><div class="kpi-m"><span class="up">▲ 3</span> today</div></div>
+        <div class="kpi cd"><div class="kpi-l">Avg. Basket</div><div class="kpi-v" id="kv-basket">AED 1,128</div><div class="kpi-m"><span class="dn">▼ 2%</span> vs week</div></div>
+      </div>
+      <!-- Chart -->
+      <div class="card">
+        <div class="card-label">Weekly Revenue</div>
+        <div class="bar-chart" id="dash-chart"></div>
+      </div>
+      <!-- Birthdays -->
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <div class="card-label" style="margin-bottom:0;">🎂 Birthdays This Week</div>
+          <button class="btn btn-sm btn-g" onclick="nav('msgs')">Send All</button>
+        </div>
+        <div id="bday-list"></div>
+      </div>
+      <!-- Low stock -->
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:12px;">
+          <div class="card-label" style="margin-bottom:0;">⚠️ Low Stock Alerts</div>
+          <button class="btn btn-sm btn-g" onclick="nav('inv')">View All</button>
+        </div>
+        <div id="stock-alerts-dash"></div>
+      </div>
+      <!-- Today services -->
+      <div class="card">
+        <div class="card-label">Services Today</div>
+        <div class="row"><div class="tl-dot" style="width:8px;height:8px;border-radius:50%;background:var(--sage);flex-shrink:0;"></div><div style="flex:1;padding-left:6px;"><div style="font-weight:500;font-size:13px;">Facial Consultation · Hessa Al M.</div><div style="font-size:11px;color:var(--text-xs);">10:00 · Sara N.</div></div><span class="badge bt">Done</span></div>
+        <div class="row"><div style="width:8px;height:8px;border-radius:50%;background:var(--gold);flex-shrink:0;"></div><div style="flex:1;padding-left:6px;"><div style="font-weight:500;font-size:13px;">Skincare Ritual · Noura K.</div><div style="font-size:11px;color:var(--text-xs);">11:30 · Sara N.</div></div><span class="badge bo">Live</span></div>
+        <div class="row"><div style="width:8px;height:8px;border-radius:50%;background:var(--foam);flex-shrink:0;"></div><div style="flex:1;padding-left:6px;"><div style="font-weight:500;font-size:13px;">Fragrance Journey · Rasha T.</div><div style="font-size:11px;color:var(--text-xs);">14:00 · Lina M.</div></div><span class="badge bb">Soon</span></div>
+      </div>
+    </div>
+
+    <!-- ── CLIENTS ── -->
+    <div class="page" id="pg-clients">
+      <div class="ph">
+        <div><div class="page-title">Clients</div><div class="page-sub" id="client-count">Loading…</div></div>
+        <button class="btn btn-p btn-sm" onclick="nav('newclient')"><i class="ti ti-plus"></i> New</button>
+      </div>
+      <div class="search-bar"><i class="ti ti-search"></i><input placeholder="Name, phone, email…" oninput="searchClients(this.value)"></div>
+      <div class="filter-chips">
+        <div class="chip on" onclick="filterSeg('',this)">All</div>
+        <div class="chip" onclick="filterSeg('VIP',this)">VIP</div>
+        <div class="chip" onclick="filterSeg('Regular',this)">Regular</div>
+        <div class="chip" onclick="filterSeg('New',this)">New</div>
+        <div class="chip" onclick="filterSeg('VVIP',this)">VVIP</div>
+      </div>
+      <div id="clients-list"></div>
+    </div>
+
+    <!-- ── NEW CLIENT ── -->
+    <div class="page" id="pg-newclient">
+      <div class="ph">
+        <div><div class="page-title">New Client</div><div class="page-sub">Complete profile registration</div></div>
+        <button class="btn btn-sm btn-g" onclick="nav('clients')">← Back</button>
+      </div>
+      <div class="card">
+        <div class="card-label s">Personal Information</div>
+        <div class="fg2">
+          <div class="fg"><label class="fl dk">First Name *</label><input type="text" id="nc-fn" placeholder="First name"></div>
+          <div class="fg"><label class="fl dk">Last Name *</label><input type="text" id="nc-ln" placeholder="Last name"></div>
+        </div>
+        <div class="fg"><label class="fl dk">Mobile / WhatsApp *</label><input type="tel" id="nc-phone" placeholder="+971 50 000 0000"></div>
+        <div class="fg"><label class="fl dk">Email</label><input type="email" id="nc-email" placeholder="email@example.com"></div>
+        <div class="fg2">
+          <div class="fg"><label class="fl dk">Date of Birth *</label><input type="date" id="nc-dob"></div>
+          <div class="fg"><label class="fl dk">Gender</label><select id="nc-gender"><option>Female</option><option>Male</option><option>Other</option></select></div>
+        </div>
+        <div class="fg2">
+          <div class="fg"><label class="fl dk">Nationality</label><select id="nc-nat"><option>Emirati</option><option>Saudi</option><option>Kuwaiti</option><option>Qatari</option><option>Arab (other)</option><option>European</option><option>Asian</option><option>Other</option></select></div>
+          <div class="fg"><label class="fl dk">Language</label><select id="nc-lang"><option>Arabic</option><option>English</option><option>French</option></select></div>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-label s">Skin & Beauty Profile</div>
+        <div class="fg2">
+          <div class="fg"><label class="fl dk">Skin Type *</label><select id="nc-skin"><option>Dry</option><option>Oily</option><option>Combination</option><option>Normal</option><option>Sensitive</option></select></div>
+          <div class="fg"><label class="fl dk">Primary Concern</label><select id="nc-concern"><option>Anti-Ageing</option><option>Hydration</option><option>Brightening</option><option>Firming</option><option>Sensitivity</option><option>Dark Spots</option></select></div>
+        </div>
+        <div class="fg2">
+          <div class="fg"><label class="fl dk">Fragrance Family</label><select id="nc-frag"><option>Floral</option><option>Oriental/Oud</option><option>Woody</option><option>Fresh/Aquatic</option><option>Gourmand</option></select></div>
+          <div class="fg"><label class="fl dk">Intensity</label><select id="nc-fint"><option>Light</option><option>Moderate</option><option>Strong</option></select></div>
+        </div>
+        <div class="fg"><label class="fl dk">Allergies / Sensitivities</label><textarea id="nc-allergy" placeholder="Any known allergies or sensitive ingredients…"></textarea></div>
+      </div>
+      <div class="card">
+        <div class="card-label s">Store & Assignment</div>
+        <div class="fg2">
+          <div class="fg"><label class="fl dk">Country *</label><select id="nc-ctry"><option>UAE 🇦🇪</option><option>KSA 🇸🇦</option><option>Kuwait 🇰🇼</option><option>Qatar 🇶🇦</option><option>Bahrain 🇧🇭</option></select></div>
+          <div class="fg"><label class="fl dk">Store *</label><select id="nc-store"><option>Dubai Mall</option><option>MOE</option><option>Riyadh Park</option><option>Avenues</option><option>Bahrain CC</option></select></div>
+        </div>
+        <div class="fg2">
+          <div class="fg"><label class="fl dk">Segment</label><select id="nc-seg"><option>New</option><option>Regular</option><option>VIP</option><option>VVIP</option></select></div>
+          <div class="fg"><label class="fl dk">How Found Us</label><select id="nc-src"><option>Walk-in</option><option>Referral</option><option>Event</option><option>Social Media</option><option>Hotel Partner</option></select></div>
+        </div>
+        <div class="fg2">
+          <div class="fg"><label class="fl dk">WhatsApp Opt-in</label><select id="nc-wa"><option>Yes — all</option><option>Birthdays only</option><option>No</option></select></div>
+          <div class="fg"><label class="fl dk">Email Opt-in</label><select id="nc-em"><option>Yes</option><option>No</option></select></div>
+        </div>
+        <div class="fg"><label class="fl dk">BA Notes (private)</label><textarea id="nc-notes" placeholder="Preferences, gift notes, relationship history…"></textarea></div>
+      </div>
+      <button class="btn btn-p btn-full" onclick="saveClient()"><i class="ti ti-check"></i> Save Client Profile</button>
+      <div style="height:8px;"></div>
+    </div>
+
+    <!-- ── TRANSACTION ── -->
+    <div class="page" id="pg-txn">
+      <div class="ph">
+        <div><div class="page-title">New Transaction</div><div class="page-sub">Add products to basket</div></div>
+      </div>
+      <div class="card">
+        <div class="card-label s">Client</div>
+        <div class="search-bar" style="margin-bottom:0;"><i class="ti ti-search"></i><input placeholder="Search client by name or phone…" oninput="txnSearchClient(this.value)" id="txn-client-search"></div>
+        <div id="txn-client-result" style="margin-top:8px;"></div>
+      </div>
+      <div class="card">
+        <div class="card-label s">Add Products</div>
+        <button class="btn btn-g" style="width:100%;margin-bottom:10px;padding:13px;" onclick="toast('Scanner ready — point camera at barcode')"><i class="ti ti-scan"></i> Scan Barcode</button>
+        <div class="fg2" style="margin-bottom:8px;">
+          <div class="fg"><label class="fl dk">Product</label>
+            <select id="txn-prod">
+              <option value="">Choose…</option>
+              <option value="Crème de la Mer 60ml|800">Crème de la Mer 60ml — 800</option>
+              <option value="Crème de la Mer 30ml|500">Crème de la Mer 30ml — 500</option>
+              <option value="Treatment Lotion|550">Treatment Lotion — 550</option>
+              <option value="Eye Concentrate|900">Eye Concentrate — 900</option>
+              <option value="Regenerating Serum|1650">Regenerating Serum — 1,650</option>
+              <option value="Lifting Contour Serum|1200">Lifting Contour — 1,200</option>
+              <option value="Hydrating Serum|950">Hydrating Serum — 950</option>
+              <option value="Body Crème|380">Body Crème — 380</option>
+              <option value="La Mer Eau de Parfum|650">La Mer EDP — 650</option>
+            </select>
+          </div>
+          <div class="fg"><label class="fl dk">Qty</label><input type="number" id="txn-qty" value="1" min="1" style="font-size:16px;"></div>
+        </div>
+        <button class="btn btn-p" style="width:100%;" onclick="addToBasket()"><i class="ti ti-plus"></i> Add to Basket</button>
+      </div>
+      <div class="card">
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:10px;">
+          <div class="card-label s" style="margin-bottom:0;">Basket</div>
+          <div style="font-family:'Cormorant Garamond',serif;font-size:22px;color:var(--deep);" id="basket-total">AED 0</div>
+        </div>
+        <div id="basket-items"><div style="text-align:center;padding:16px;color:var(--text-xs);font-size:13px;">Basket is empty</div></div>
+      </div>
+      <div class="card">
+        <div class="card-label s">Payment</div>
+        <div class="fg2">
+          <div class="fg"><label class="fl dk">Method</label><select id="txn-pay"><option>Credit Card</option><option>Debit Card</option><option>Cash</option><option>Gift Card</option><option>Complimentary</option></select></div>
+          <div class="fg"><label class="fl dk">Discount %</label><input type="number" id="txn-disc" value="0" min="0" max="100"></div>
+        </div>
+        <div class="fg2">
+          <div class="fg"><label class="fl dk">Service Done?</label><select id="txn-svc"><option>None</option><option>Facial Consultation</option><option>Skincare Ritual</option><option>Fragrance Journey</option><option>Hand Treatment</option></select></div>
+          <div class="fg"><label class="fl dk">Gift Wrap?</label><select><option>Yes</option><option>No</option></select></div>
+        </div>
+        <div class="fg"><label class="fl dk">Consultation Notes</label><textarea id="txn-notes" placeholder="Products recommended, follow-up actions…"></textarea></div>
+      </div>
+      <button class="btn btn-p btn-full" onclick="completeTxn()"><i class="ti ti-check"></i> Complete Transaction</button>
+      <div style="height:8px;"></div>
+    </div>
+
+    <!-- ── INVENTORY ── -->
+    <div class="page" id="pg-inv">
+      <div class="ph">
+        <div><div class="page-title">Inventory</div><div class="page-sub">Stock on hand · Sales velocity</div></div>
+        <button class="btn btn-sm btn-p" onclick="openD('d-stock-adj')"><i class="ti ti-adjustments"></i> Adjust</button>
+      </div>
+      <div class="kpi-row">
+        <div class="kpi cg"><div class="kpi-l">Total SKUs</div><div class="kpi-v">24</div><div class="kpi-m">All categories</div></div>
+        <div class="kpi co"><div class="kpi-l">Units On Hand</div><div class="kpi-v" id="inv-units">342</div><div class="kpi-m">This store</div></div>
+        <div class="kpi ct"><div class="kpi-l">Low Stock</div><div class="kpi-v" id="inv-low-count">4</div><div class="kpi-m">Below 5 units</div></div>
+        <div class="kpi cd"><div class="kpi-l">Stock Value</div><div class="kpi-v">AED 198k</div><div class="kpi-m">Retail</div></div>
+      </div>
+      <div class="filter-chips">
+        <div class="chip on" onclick="invFilter('all',this)">All Products</div>
+        <div class="chip" onclick="invFilter('best',this)">🔥 Bestsellers</div>
+        <div class="chip" onclick="invFilter('slow',this)">🐢 Slow Movers</div>
+        <div class="chip" onclick="invFilter('low',this)">⚠️ Low Stock</div>
+        <div class="chip" onclick="invFilter('cats',this)">By Category</div>
+      </div>
+      <div class="search-bar"><i class="ti ti-search"></i><input placeholder="Search product or SKU…" oninput="searchInv(this.value)"></div>
+      <div id="inv-list"></div>
+      <div id="inv-cats" style="display:none;"></div>
+    </div>
+
+    <!-- ── MESSAGES ── -->
+    <div class="page" id="pg-msgs">
+      <div class="ph">
+        <div><div class="page-title">Messages</div><div class="page-sub">WhatsApp & automated comms</div></div>
+        <button class="btn btn-p btn-sm" onclick="openD('d-compose')"><i class="ti ti-send"></i> Compose</button>
+      </div>
+      <div class="filter-chips">
+        <div class="chip on" onclick="msgFilter('upcoming',this)">Upcoming</div>
+        <div class="chip" onclick="msgFilter('sent',this)">Sent</div>
+        <div class="chip" onclick="msgFilter('templates',this)">Templates</div>
+      </div>
+      <div id="msgs-list"></div>
+    </div>
+
+    <!-- ── MORE ── -->
+    <div class="page" id="pg-more">
+      <div class="ph"><div><div class="page-title">More</div><div class="page-sub">Reports · Team · Settings</div></div></div>
+      <div class="card">
+        <div class="menu-item" onclick="openD('d-reports')"><i class="ti ti-chart-arcs"></i><span>Reports & KPIs</span><i class="ti ti-chevron-right" style="margin-left:auto;color:var(--text-xs);"></i></div>
+        <div class="menu-item" onclick="openD('d-services')"><i class="ti ti-sparkles"></i><span>Services Log</span><i class="ti ti-chevron-right" style="margin-left:auto;color:var(--text-xs);"></i></div>
+        <div class="menu-item" onclick="openD('d-team')"><i class="ti ti-id-badge-2"></i><span>Team & BAs</span><i class="ti ti-chevron-right" style="margin-left:auto;color:var(--text-xs);"></i></div>
+        <div class="menu-item" onclick="openD('d-stores')"><i class="ti ti-map-pin"></i><span>Stores & Countries</span><i class="ti ti-chevron-right" style="margin-left:auto;color:var(--text-xs);"></i></div>
+      </div>
+      <div class="card" id="admin-menu" style="display:none;">
+        <div class="section-sep" style="padding-top:0;border-top:none;margin-top:0;">Admin Only</div>
+        <div class="menu-item" onclick="openD('d-settings')"><i class="ti ti-adjustments-horizontal"></i><span>System Settings</span><i class="ti ti-chevron-right" style="margin-left:auto;color:var(--text-xs);"></i></div>
+        <div class="menu-item" onclick="openD('d-targets')"><i class="ti ti-target"></i><span>Sales Targets</span><i class="ti ti-chevron-right" style="margin-left:auto;color:var(--text-xs);"></i></div>
+      </div>
+      <div class="card">
+        <div class="menu-item" onclick="openD('d-profile')"><i class="ti ti-user-circle"></i><span>My Profile</span><i class="ti ti-chevron-right" style="margin-left:auto;color:var(--text-xs);"></i></div>
+        <div class="menu-item" onclick="logout()"><i class="ti ti-logout" style="color:var(--red);"></i><span style="color:var(--red);">Sign Out</span></div>
+      </div>
+      <div style="text-align:center;padding:16px 0;"><div style="font-size:10px;color:var(--text-xs);letter-spacing:1px;">La Mer CRM · GCC · v1.0</div><div style="font-size:10px;color:var(--text-xs);margin-top:3px;">Data stored on your device</div></div>
+    </div>
+
+  </div><!-- /content-area -->
+
+  <!-- BOTTOM NAV -->
+  <div class="bottom-nav">
+    <div class="bn-item active" id="bn-dash" onclick="nav('dash')"><i class="ti ti-layout-dashboard"></i><span>Home</span></div>
+    <div class="bn-item" id="bn-clients" onclick="nav('clients')"><i class="ti ti-users"></i><span>Clients</span></div>
+    <div class="bn-item" id="bn-txn" onclick="nav('txn')"><i class="ti ti-shopping-bag"></i><span>Sale</span></div>
+    <div class="bn-item" id="bn-inv" onclick="nav('inv')"><i class="ti ti-package"></i><span>Stock</span></div>
+    <div class="bn-item" id="bn-more" onclick="nav('more')"><i class="ti ti-dots"></i><span>More</span></div>
+  </div>
+
+</div><!-- /app -->
+
+<!-- TOAST -->
+<div class="toast" id="toast-el"></div>
+
+<!-- ══════════ DRAWERS / MODALS ══════════ -->
+
+<!-- Profile -->
+<div class="overlay" id="d-profile" onclick="closeIfBg(event,'d-profile')">
+  <div class="drawer">
+    <div class="drawer-handle"></div>
+    <div class="drawer-head"><h2>My Profile</h2><button class="drawer-close" onclick="closeD('d-profile')">×</button></div>
+    <div class="drawer-body" style="text-align:center;">
+      <div class="av lg g" id="prof-av" style="margin:0 auto 12px;width:56px;height:56px;font-size:18px;">SA</div>
+      <div style="font-family:'Cormorant Garamond',serif;font-size:22px;" id="prof-name">Sara</div>
+      <div style="font-size:12px;color:var(--text-xs);margin-bottom:20px;" id="prof-role">Beauty Advisor · Dubai Mall</div>
+      <div class="row"><div style="font-size:11px;color:var(--text-xs);width:100px;">Store</div><div id="prof-store">Dubai Mall</div></div>
+      <div class="row"><div style="font-size:11px;color:var(--text-xs);width:100px;">Country</div><div id="prof-ctry">UAE</div></div>
+      <div class="row"><div style="font-size:11px;color:var(--text-xs);width:100px;">Role</div><div id="prof-role2">Beauty Advisor</div></div>
+      <div class="row"><div style="font-size:11px;color:var(--text-xs);width:100px;">Clients Added</div><div id="prof-clients">0</div></div>
+    </div>
+    <div class="drawer-foot"><button class="btn btn-g" style="flex:1;" onclick="closeD('d-profile')">Close</button><button class="btn" style="flex:1;background:var(--red-lt);color:var(--red);" onclick="logout()">Sign Out</button></div>
+  </div>
+</div>
+
+<!-- Notifications -->
+<div class="overlay" id="d-notif" onclick="closeIfBg(event,'d-notif')">
+  <div class="drawer">
+    <div class="drawer-handle"></div>
+    <div class="drawer-head"><h2>Notifications</h2><button class="drawer-close" onclick="closeD('d-notif')">×</button></div>
+    <div class="drawer-body" id="notif-body">
+      <div class="row"><div style="width:36px;height:36px;background:var(--gold-pale);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">🎂</div><div style="flex:1;padding-left:8px;"><div style="font-size:13px;font-weight:500;">Hessa's birthday in 3 days</div><div style="font-size:11px;color:var(--text-xs);">11 May · WA message ready</div></div></div>
+      <div class="row"><div style="width:36px;height:36px;background:var(--red-lt);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">📦</div><div style="flex:1;padding-left:8px;"><div style="font-size:13px;font-weight:500;">Low stock: Eye Concentrate</div><div style="font-size:11px;color:var(--text-xs);">3 units remaining</div></div></div>
+      <div class="row"><div style="width:36px;height:36px;background:var(--red-lt);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">📦</div><div style="flex:1;padding-left:8px;"><div style="font-size:13px;font-weight:500;">Low stock: Regenerating Serum</div><div style="font-size:11px;color:var(--text-xs);">2 units remaining</div></div></div>
+      <div class="row"><div style="width:36px;height:36px;background:var(--pearl);border-radius:10px;display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0;">📊</div><div style="flex:1;padding-left:8px;"><div style="font-size:13px;font-weight:500;">April 2026 report ready</div><div style="font-size:11px;color:var(--text-xs);">Tap to view</div></div></div>
+    </div>
+  </div>
+</div>
+
+<!-- Store switcher -->
+<div class="overlay" id="d-store" onclick="closeIfBg(event,'d-store')">
+  <div class="drawer">
+    <div class="drawer-handle"></div>
+    <div class="drawer-head"><h2>Switch Store</h2><button class="drawer-close" onclick="closeD('d-store')">×</button></div>
+    <div class="drawer-body" id="store-list-d"></div>
+  </div>
+</div>
+
+<!-- Client detail -->
+<div class="overlay" id="d-client" onclick="closeIfBg(event,'d-client')">
+  <div class="drawer">
+    <div class="drawer-handle"></div>
+    <div class="drawer-head">
+      <div style="display:flex;align-items:center;gap:10px;"><div class="av" id="dc-av">HM</div><div><h2 id="dc-name">Hessa Al M.</h2><div style="font-size:11px;color:var(--text-xs);" id="dc-sub">VIP · Dubai Mall</div></div></div>
+      <button class="drawer-close" onclick="closeD('d-client')">×</button>
+    </div>
+    <div class="drawer-body" id="dc-body"></div>
+    <div class="drawer-foot">
+      <button class="btn-wa" onclick="openWA()"><i class="ti ti-brand-whatsapp"></i> WhatsApp</button>
+      <button class="btn btn-p" style="flex:1;" onclick="closeD('d-client');nav('txn')"><i class="ti ti-shopping-bag"></i> New Sale</button>
+    </div>
+  </div>
+</div>
+
+<!-- Compose message -->
+<div class="overlay" id="d-compose" onclick="closeIfBg(event,'d-compose')">
+  <div class="drawer">
+    <div class="drawer-handle"></div>
+    <div class="drawer-head"><h2>Compose Message</h2><button class="drawer-close" onclick="closeD('d-compose')">×</button></div>
+    <div class="drawer-body">
+      <div class="fg"><label class="fl dk">Send To</label>
+        <select id="comp-to"><option>All Clients — This Store</option><option>VIP Clients Only</option><option>All GCC Clients</option><option>Birthdays This Month</option><option>No Purchase 60+ Days</option></select>
+      </div>
+      <div class="fg2">
+        <div class="fg"><label class="fl dk">Channel</label><select id="comp-ch"><option>WhatsApp</option><option>Email</option><option>Both</option></select></div>
+        <div class="fg"><label class="fl dk">Schedule</label><input type="date" id="comp-date"></div>
+      </div>
+      <div class="fg"><label class="fl dk">Template</label>
+        <select onchange="loadTpl(this)">
+          <option value="bday">Birthday Greeting</option>
+          <option value="welcome">Welcome — New Client</option>
+          <option value="followup">30-Day Follow-up</option>
+          <option value="launch">New Product Launch</option>
+          <option value="event">VIP Event Invitation</option>
+          <option value="ramadan">Ramadan Kareem</option>
+          <option value="eid">Eid Mubarak</option>
+          <option value="custom">Custom</option>
+        </select>
+      </div>
+      <div class="fg"><label class="fl dk">Message</label><textarea id="comp-msg" style="min-height:90px;">Dear [Client Name], wishing you a very happy birthday from the La Mer family 🌿 Please enjoy a complimentary gift with your next visit. With warmest wishes, La Mer GCC</textarea></div>
+      <div style="margin-top:12px;"><div class="card-label">WhatsApp Preview</div>
+        <div class="wa-bg"><div class="wa-bubble"><div id="wa-prev">Dear Hessa, wishing you a very happy birthday from the La Mer family 🌿 Please enjoy a complimentary gift with your next visit. With warmest wishes, La Mer GCC</div><div class="wa-time">Now ✓✓</div></div></div>
+      </div>
+    </div>
+    <div class="drawer-foot">
+      <button class="btn btn-g" style="flex:1;" onclick="closeD('d-compose')">Cancel</button>
+      <button class="btn btn-p" style="flex:1;" onclick="sendMsg()"><i class="ti ti-send"></i> Send / Schedule</button>
+    </div>
+  </div>
+</div>
+
+<!-- Stock adjustment -->
+<div class="overlay" id="d-stock-adj" onclick="closeIfBg(event,'d-stock-adj')">
+  <div class="drawer">
+    <div class="drawer-handle"></div>
+    <div class="drawer-head"><h2>Adjust Stock</h2><button class="drawer-close" onclick="closeD('d-stock-adj')">×</button></div>
+    <div class="drawer-body">
+      <div class="fg"><label class="fl dk">Product</label><select id="adj-prod" style="font-size:14px;"></select></div>
+      <div class="fg2">
+        <div class="fg"><label class="fl dk">Type</label><select id="adj-type"><option>Receive Stock</option><option>Manual Correction</option><option>Transfer Out</option><option>Write-off</option></select></div>
+        <div class="fg"><label class="fl dk">Units</label><input type="number" id="adj-units" value="1" min="1" style="font-size:16px;"></div>
+      </div>
+      <div class="fg"><label class="fl dk">Reference / Note</label><input type="text" id="adj-ref" placeholder="PO number, reason…"></div>
+    </div>
+    <div class="drawer-foot">
+      <button class="btn btn-g" style="flex:1;" onclick="closeD('d-stock-adj')">Cancel</button>
+      <button class="btn btn-p" style="flex:1;" onclick="applyAdj()"><i class="ti ti-check"></i> Apply</button>
+    </div>
+  </div>
+</div>
+
+<!-- Reports -->
+<div class="overlay" id="d-reports" onclick="closeIfBg(event,'d-reports')">
+  <div class="drawer">
+    <div class="drawer-handle"></div>
+    <div class="drawer-head"><h2>Reports & KPIs</h2><button class="drawer-close" onclick="closeD('d-reports')">×</button></div>
+    <div class="drawer-body">
+      <div class="kpi-row">
+        <div class="kpi cg"><div class="kpi-l">GCC Revenue MTD</div><div class="kpi-v">AED 421k</div><div class="kpi-m"><span class="up">▲ 18%</span></div></div>
+        <div class="kpi co"><div class="kpi-l">Transactions</div><div class="kpi-v">748</div><div class="kpi-m"><span class="up">▲ 62</span></div></div>
+        <div class="kpi ct"><div class="kpi-l">New Clients</div><div class="kpi-v">87</div><div class="kpi-m"><span class="up">▲ 14</span></div></div>
+        <div class="kpi cd"><div class="kpi-l">Services</div><div class="kpi-v">342</div><div class="kpi-m"><span class="up">▲ 9%</span></div></div>
+      </div>
+      <div class="card-label" style="margin-top:4px;">Store Performance — MTD</div>
+      <div class="row" style="padding:10px 0;"><div style="flex:1;font-size:13px;font-weight:500;">Dubai Mall</div><div style="font-size:12px;font-weight:600;margin-right:10px;">AED 142k</div><span class="badge bg">+14%</span></div>
+      <div class="row" style="padding:10px 0;"><div style="flex:1;font-size:13px;font-weight:500;">Mall of Emirates</div><div style="font-size:12px;font-weight:600;margin-right:10px;">AED 98k</div><span class="badge bg">+8%</span></div>
+      <div class="row" style="padding:10px 0;"><div style="flex:1;font-size:13px;font-weight:500;">Riyadh Park</div><div style="font-size:12px;font-weight:600;margin-right:10px;">AED 89k</div><span class="badge bo">+2%</span></div>
+      <div class="row" style="padding:10px 0;"><div style="flex:1;font-size:13px;font-weight:500;">Avenues Kuwait</div><div style="font-size:12px;font-weight:600;margin-right:10px;">AED 54k</div><span class="badge br">-5%</span></div>
+      <div class="row" style="padding:10px 0;"><div style="flex:1;font-size:13px;font-weight:500;">City Centre BH</div><div style="font-size:12px;font-weight:600;margin-right:10px;">AED 37k</div><span class="badge bg">+11%</span></div>
+      <div class="card-label" style="margin-top:12px;">Top BAs — MTD</div>
+      <div class="row"><div class="av" style="flex-shrink:0;">SN</div><div style="flex:1;padding-left:8px;"><div style="font-size:13px;font-weight:500;">Sara N.</div><div style="font-size:11px;color:var(--text-xs);">Dubai Mall</div></div><div style="font-weight:600;">AED 68,400</div></div>
+      <div class="row"><div class="av g" style="flex-shrink:0;">LM</div><div style="flex:1;padding-left:8px;"><div style="font-size:13px;font-weight:500;">Lina M.</div><div style="font-size:11px;color:var(--text-xs);">MOE</div></div><div style="font-weight:600;">AED 54,200</div></div>
+      <div class="row"><div class="av" style="flex-shrink:0;">FA</div><div style="flex:1;padding-left:8px;"><div style="font-size:13px;font-weight:500;">Fatima A.</div><div style="font-size:11px;color:var(--text-xs);">Riyadh</div></div><div style="font-weight:600;">AED 48,900</div></div>
+    </div>
+    <div class="drawer-foot"><button class="btn btn-g" style="flex:1;" onclick="closeD('d-reports')">Close</button><button class="btn btn-p" style="flex:1;"><i class="ti ti-file-spreadsheet"></i> Export Excel</button></div>
+  </div>
+</div>
+
+<!-- Services -->
+<div class="overlay" id="d-services" onclick="closeIfBg(event,'d-services')">
+  <div class="drawer">
+    <div class="drawer-handle"></div>
+    <div class="drawer-head"><h2>Services Log</h2><button class="drawer-close" onclick="closeD('d-services')">×</button></div>
+    <div class="drawer-body">
+      <div class="row"><div class="tl-dot" style="width:8px;height:8px;border-radius:50%;background:var(--sage);flex-shrink:0;"></div><div style="flex:1;padding-left:8px;"><div style="font-size:13px;font-weight:500;">Facial Consultation · Hessa Al M.</div><div style="font-size:11px;color:var(--text-xs);">10:00 · Sara N. · Dubai Mall · Sale AED 3,200</div></div><span class="badge bt">Done</span></div>
+      <div class="row"><div style="width:8px;height:8px;border-radius:50%;background:var(--gold);flex-shrink:0;"></div><div style="flex:1;padding-left:8px;"><div style="font-size:13px;font-weight:500;">Skincare Ritual · Noura K.</div><div style="font-size:11px;color:var(--text-xs);">11:30 · Sara N. · Dubai Mall</div></div><span class="badge bo">Live</span></div>
+      <div class="row"><div style="width:8px;height:8px;border-radius:50%;background:var(--foam);flex-shrink:0;"></div><div style="flex:1;padding-left:8px;"><div style="font-size:13px;font-weight:500;">Fragrance Journey · Rasha T.</div><div style="font-size:11px;color:var(--text-xs);">14:00 · Lina M. · MOE</div></div><span class="badge bb">Soon</span></div>
+      <div class="row"><div style="width:8px;height:8px;border-radius:50%;background:var(--foam);flex-shrink:0;"></div><div style="flex:1;padding-left:8px;"><div style="font-size:13px;font-weight:500;">Hand Treatment · Mona S.</div><div style="font-size:11px;color:var(--text-xs);">15:30 · Lina M. · MOE</div></div><span class="badge bb">Soon</span></div>
+    </div>
+    <div class="drawer-foot"><button class="btn btn-g" style="flex:1;" onclick="closeD('d-services')">Close</button><button class="btn btn-p" style="flex:1;" onclick="toast('Service booking coming soon')"><i class="ti ti-plus"></i> Book Service</button></div>
+  </div>
+</div>
+
+<!-- Team -->
+<div class="overlay" id="d-team" onclick="closeIfBg(event,'d-team')">
+  <div class="drawer">
+    <div class="drawer-handle"></div>
+    <div class="drawer-head"><h2>Team & BAs</h2><button class="drawer-close" onclick="closeD('d-team')">×</button></div>
+    <div class="drawer-body">
+      <div class="row"><div class="av">SN</div><div style="flex:1;padding-left:8px;"><div style="font-size:13px;font-weight:500;">Sara N.</div><div style="font-size:11px;color:var(--text-xs);">Dubai Mall · UAE</div></div><div style="text-align:right;"><div style="font-weight:600;font-size:12px;">AED 68,400</div><span class="badge bg">Active</span></div></div>
+      <div class="row"><div class="av g">LM</div><div style="flex:1;padding-left:8px;"><div style="font-size:13px;font-weight:500;">Lina M.</div><div style="font-size:11px;color:var(--text-xs);">MOE · UAE</div></div><div style="text-align:right;"><div style="font-weight:600;font-size:12px;">AED 54,200</div><span class="badge bg">Active</span></div></div>
+      <div class="row"><div class="av">FA</div><div style="flex:1;padding-left:8px;"><div style="font-size:13px;font-weight:500;">Fatima A.</div><div style="font-size:11px;color:var(--text-xs);">Riyadh Park · KSA</div></div><div style="text-align:right;"><div style="font-weight:600;font-size:12px;">AED 48,900</div><span class="badge bg">Active</span></div></div>
+      <div class="row"><div class="av">RM</div><div style="flex:1;padding-left:8px;"><div style="font-size:13px;font-weight:500;">Rana M.</div><div style="font-size:11px;color:var(--text-xs);">Avenues · Kuwait</div></div><div style="text-align:right;"><div style="font-weight:600;font-size:12px;">AED 32,100</div><span class="badge bo">Leave</span></div></div>
+    </div>
+    <div class="drawer-foot"><button class="btn btn-g" style="flex:1;" onclick="closeD('d-team')">Close</button><button class="btn btn-p" style="flex:1;" onclick="toast('Add BA — feature coming soon')"><i class="ti ti-plus"></i> Add BA</button></div>
+  </div>
+</div>
+
+<!-- Stores -->
+<div class="overlay" id="d-stores" onclick="closeIfBg(event,'d-stores')">
+  <div class="drawer">
+    <div class="drawer-handle"></div>
+    <div class="drawer-head"><h2>GCC Stores</h2><button class="drawer-close" onclick="closeD('d-stores')">×</button></div>
+    <div class="drawer-body">
+      <div class="row"><div style="flex:1;"><div style="font-size:13px;font-weight:500;">Dubai Mall</div><div style="font-size:11px;color:var(--text-xs);">UAE 🇦🇪 · 4 BAs</div></div><div style="text-align:right;"><div style="font-weight:600;font-size:12px;">AED 142k</div><span class="badge bg">Open</span></div></div>
+      <div class="row"><div style="flex:1;"><div style="font-size:13px;font-weight:500;">Mall of Emirates</div><div style="font-size:11px;color:var(--text-xs);">UAE 🇦🇪 · 3 BAs</div></div><div style="text-align:right;"><div style="font-weight:600;font-size:12px;">AED 98k</div><span class="badge bg">Open</span></div></div>
+      <div class="row"><div style="flex:1;"><div style="font-size:13px;font-weight:500;">Riyadh Park</div><div style="font-size:11px;color:var(--text-xs);">KSA 🇸🇦 · 3 BAs</div></div><div style="text-align:right;"><div style="font-weight:600;font-size:12px;">AED 89k</div><span class="badge bg">Open</span></div></div>
+      <div class="row"><div style="flex:1;"><div style="font-size:13px;font-weight:500;">Avenues Mall</div><div style="font-size:11px;color:var(--text-xs);">Kuwait 🇰🇼 · 2 BAs</div></div><div style="text-align:right;"><div style="font-weight:600;font-size:12px;">AED 54k</div><span class="badge bg">Open</span></div></div>
+      <div class="row"><div style="flex:1;"><div style="font-size:13px;font-weight:500;">City Centre Bahrain</div><div style="font-size:11px;color:var(--text-xs);">Bahrain 🇧🇭 · 2 BAs</div></div><div style="text-align:right;"><div style="font-weight:600;font-size:12px;">AED 37k</div><span class="badge bg">Open</span></div></div>
+    </div>
+    <div class="drawer-foot"><button class="btn btn-p" style="flex:1;" onclick="closeD('d-stores')">Close</button></div>
+  </div>
+</div>
+
+<!-- Settings -->
+<div class="overlay" id="d-settings" onclick="closeIfBg(event,'d-settings')">
+  <div class="drawer">
+    <div class="drawer-handle"></div>
+    <div class="drawer-head"><h2>Settings</h2><button class="drawer-close" onclick="closeD('d-settings')">×</button></div>
+    <div class="drawer-body">
+      <div class="fg"><label class="fl dk">Default Currency</label><select><option>AED</option><option>SAR</option><option>KWD</option></select></div>
+      <div class="fg"><label class="fl dk">Monthly Sales Target / Store (AED)</label><input type="text" value="150,000"></div>
+      <div class="fg"><label class="fl dk">Low Stock Alert Threshold (units)</label><input type="number" value="5"></div>
+      <div class="fg"><label class="fl dk">WhatsApp API Token</label><input type="text" value="••••••••••••••••"></div>
+      <div class="fg"><label class="fl dk">Default Message Language</label><select><option>Match client preference</option><option>Arabic only</option><option>English only</option></select></div>
+      <div class="fg"><label class="fl dk">Birthday Message — Days Before</label><select><option>On the day</option><option>1 day before</option><option>3 days before</option></select></div>
+    </div>
+    <div class="drawer-foot"><button class="btn btn-g" style="flex:1;" onclick="closeD('d-settings')">Cancel</button><button class="btn btn-p" style="flex:1;" onclick="closeD('d-settings');toast('Settings saved ✓')">Save</button></div>
+  </div>
+</div>
+
+<!-- Targets -->
+<div class="overlay" id="d-targets" onclick="closeIfBg(event,'d-targets')">
+  <div class="drawer">
+    <div class="drawer-handle"></div>
+    <div class="drawer-head"><h2>Sales Targets</h2><button class="drawer-close" onclick="closeD('d-targets')">×</button></div>
+    <div class="drawer-body">
+      <div class="card-label">Monthly Targets — AED</div>
+      <div class="fg"><label class="fl dk">Dubai Mall</label><input type="text" value="150,000"></div>
+      <div class="fg"><label class="fl dk">Mall of Emirates</label><input type="text" value="130,000"></div>
+      <div class="fg"><label class="fl dk">Riyadh Park</label><input type="text" value="120,000"></div>
+      <div class="fg"><label class="fl dk">Avenues Kuwait</label><input type="text" value="90,000"></div>
+      <div class="fg"><label class="fl dk">City Centre BH</label><input type="text" value="60,000"></div>
+      <div class="fg"><label class="fl dk">Service Target / BA / Month</label><input type="number" value="40"></div>
+    </div>
+    <div class="drawer-foot"><button class="btn btn-g" style="flex:1;" onclick="closeD('d-targets')">Cancel</button><button class="btn btn-p" style="flex:1;" onclick="closeD('d-targets');toast('Targets saved ✓')">Save</button></div>
+  </div>
+</div>
+
+<script>
+// ═══════════════════════════════════════════════════
+// DATA & STORAGE
+// ═══════════════════════════════════════════════════
+var STORES_MAP={UAE:['Dubai Mall','Mall of Emirates','Nakheel Mall','Jumeirah'],KSA:['Riyadh Park','Kingdom Tower','Red Sea Mall'],Kuwait:['Avenues Mall','Marina Mall'],Qatar:['Villaggio Mall','Grand Hyatt Doha'],Bahrain:['City Centre Bahrain','Dana Mall'],Oman:['Muscat City Centre']};
+
+var INVENTORY=[
+  {id:1,name:'Crème de la Mer 60ml',cat:'Moisturiser',sku:'LM-CDL-060',price:800,stock:18,soldMTD:42,sold30:38},
+  {id:2,name:'Crème de la Mer 30ml',cat:'Moisturiser',sku:'LM-CDL-030',price:500,stock:24,soldMTD:36,sold30:31},
+  {id:3,name:'Treatment Lotion 150ml',cat:'Lotion',sku:'LM-TL-150',price:550,stock:22,soldMTD:28,sold30:24},
+  {id:4,name:'Regenerating Serum 30ml',cat:'Serum',sku:'LM-RS-030',price:1650,stock:2,soldMTD:18,sold30:16},
+  {id:5,name:'Eye Concentrate 15ml',cat:'Eye Care',sku:'LM-EC-015',price:900,stock:3,soldMTD:16,sold30:14},
+  {id:6,name:'Lifting Contour Serum',cat:'Serum',sku:'LM-LCS-030',price:1200,stock:9,soldMTD:14,sold30:12},
+  {id:7,name:'Hydrating Serum 30ml',cat:'Serum',sku:'LM-HS-030',price:950,stock:11,soldMTD:12,sold30:10},
+  {id:8,name:'Brightening Serum 30ml',cat:'Serum',sku:'LM-BS-030',price:1100,stock:8,soldMTD:8,sold30:7},
+  {id:9,name:'Eye Balm Intense 15ml',cat:'Eye Care',sku:'LM-EBI-015',price:750,stock:14,soldMTD:10,sold30:9},
+  {id:10,name:'Perfecting Lotion 150ml',cat:'Lotion',sku:'LM-PTL-150',price:480,stock:16,soldMTD:9,sold30:8},
+  {id:11,name:'The Body Crème 300ml',cat:'Body',sku:'LM-BC-300',price:380,stock:20,soldMTD:7,sold30:6},
+  {id:12,name:'The Renewal Oil 30ml',cat:'Serum',sku:'LM-RO-030',price:1350,stock:6,soldMTD:6,sold30:5},
+  {id:13,name:'Cleansing Gel 200ml',cat:'Cleanser',sku:'LM-CG-200',price:280,stock:18,soldMTD:5,sold30:5},
+  {id:14,name:'Micellar Water 200ml',cat:'Cleanser',sku:'LM-MW-200',price:240,stock:21,soldMTD:4,sold30:4},
+  {id:15,name:'Soft Cream 30ml',cat:'Moisturiser',sku:'LM-SC-030',price:600,stock:12,soldMTD:4,sold30:3},
+  {id:16,name:'La Mer Eau de Parfum',cat:'Fragrance',sku:'LM-EDP-050',price:650,stock:7,soldMTD:4,sold30:4},
+  {id:17,name:'Replenishing Oil Serum',cat:'Serum',sku:'LM-ROS-030',price:1480,stock:4,soldMTD:3,sold30:3},
+  {id:18,name:'The Eye Concentrate',cat:'Eye Care',sku:'LM-TEC-015',price:820,stock:9,soldMTD:3,sold30:3},
+  {id:19,name:'Toning Lotion 150ml',cat:'Lotion',sku:'LM-TOL-150',price:420,stock:15,soldMTD:3,sold30:2},
+  {id:20,name:'The Body Oil 100ml',cat:'Body',sku:'LM-BO-100',price:490,stock:10,soldMTD:2,sold30:2},
+  {id:21,name:'Le Masque de La Mer',cat:'Moisturiser',sku:'LM-MASK-075',price:560,stock:13,soldMTD:2,sold30:1},
+  {id:22,name:'Limited Edition Gift Set',cat:'Sets & Gifts',sku:'LM-GS-001',price:1800,stock:5,soldMTD:8,sold30:7},
+  {id:23,name:'Travel Set — Essentials',cat:'Sets & Gifts',sku:'LM-TS-001',price:950,stock:8,soldMTD:6,sold30:5},
+  {id:24,name:'The Discovery Collection',cat:'Sets & Gifts',sku:'LM-DC-001',price:1200,stock:4,soldMTD:5,sold30:4}
+];
+
+var TPLS={
+  bday:'Dear [Name], wishing you a very happy birthday from the La Mer family 🌿 Please enjoy a complimentary gift with your next visit. With warmest wishes, La Mer GCC',
+  welcome:'Dear [Name], welcome to the La Mer family 🌊 Your dedicated Beauty Advisor will be in touch to personalise your skincare journey. We look forward to caring for your skin.',
+  followup:'Dear [Name], it has been 30 days since your last visit. We hope your skin is thriving ✨ We have exciting new arrivals we think you\'ll love. La Mer GCC',
+  launch:'Dear [Name], we are thrilled to introduce our latest innovation ✨ As one of our valued clients, you are among the first to experience it. Visit us for your exclusive preview. La Mer GCC',
+  event:'Dear [Name], you are cordially invited to an exclusive La Mer event 🌊 An intimate evening of rituals and revelations. Please RSVP to reserve your place. La Mer GCC',
+  ramadan:'رمضان كريم [Name] 🌙\nنتمنى لك وأسرتك الكريمة رمضاناً مباركاً مليئاً بالبركات والنعم.\nمع تحيات لا مير الخليج',
+  eid:'عيد مبارك [Name] 🌟\nكل عام وأنتم بخير، نتمنى أن يجلب هذا العيد لكم الفرح والسعادة.\nمع أجمل تحيات لا مير الخليج',
+  custom:''
+};
+
+// localStorage helpers
+function lsGet(k){try{return JSON.parse(localStorage.getItem('lm_'+k))||null;}catch(e){return null;}}
+function lsSet(k,v){try{localStorage.setItem('lm_'+k,JSON.stringify(v));}catch(e){}}
+function getClients(){return lsGet('clients')||[];}
+function saveClients(c){lsSet('clients',c);}
+function getInv(){return lsGet('inventory')||INVENTORY;}
+function saveInv(inv){lsSet('inventory',inv);}
+function getTxns(){return lsGet('txns')||[];}
+function saveTxns(t){lsSet('txns',t);}
+
+// ═══════════════════════════════════════════════════
+// STATE
+// ═══════════════════════════════════════════════════
+var S={role:'BA',name:'',store:'Dubai Mall',country:'UAE',basket:[],invMode:'all',msgMode:'upcoming',selClient:null};
+
+// ═══════════════════════════════════════════════════
+// LOGIN
+// ═══════════════════════════════════════════════════
+function selRole(r){
+  S.role=r;
+  document.getElementById('rBA').className='r-card'+(r==='BA'?' sel':'');
+  document.getElementById('rAD').className='r-card'+(r==='ADMIN'?' sel-a':'');
+}
+selRole('BA');
+
+function updateStores(){
+  var c=document.getElementById('ln-country').value;
+  var s=document.getElementById('ln-store');
+  s.innerHTML=(STORES_MAP[c]||[]).map(x=>'<option>'+x+'</option>').join('')||'<option>Select country first…</option>';
+}
+
+function doLogin(){
+  var name=document.getElementById('ln-name').value.trim();
+  var country=document.getElementById('ln-country').value;
+  var store=document.getElementById('ln-store').value;
+  if(!name||!country){toast('Please enter your name and select country');return;}
+  S.name=name;S.country=country;S.store=store;
+  var ini=name.split(' ').map(w=>w[0]).join('').substring(0,2).toUpperCase();
+  lsSet('session',{name,country,store,role:S.role,ini});
+
+  document.getElementById('splash').style.display='none';
+  var app=document.getElementById('app');
+  app.style.display='flex';app.style.flexDirection='column';
+
+  initUI(name,ini,country,store);
+  buildAll();
+}
+
+function initUI(name,ini,country,store){
+  document.getElementById('tb-store').textContent=store;
+  document.getElementById('prof-av').textContent=ini;
+  document.getElementById('prof-name').textContent=name;
+  document.getElementById('prof-role').textContent=(S.role==='ADMIN'?'Admin / Manager':'Beauty Advisor')+' · '+store;
+  document.getElementById('prof-store').textContent=store;
+  document.getElementById('prof-ctry').textContent=country;
+  document.getElementById('prof-role2').textContent=S.role==='ADMIN'?'Admin / Manager':'Beauty Advisor';
+  if(S.role==='ADMIN')document.getElementById('admin-menu').style.display='block';
+
+  var now=new Date();
+  var hr=now.getHours();
+  var greet=hr<12?'Good morning':'hr<18?Good afternoon':'Good evening';
+  if(hr<12)greet='Good morning';else if(hr<18)greet='Good afternoon';else greet='Good evening';
+  document.getElementById('dash-greet').textContent=greet+', '+name.split(' ')[0];
+  document.getElementById('dash-date').textContent=now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long',year:'numeric'})+' · '+store;
+}
+
+function autoLogin(){
+  var s=lsGet('session');
+  if(!s)return false;
+  S.name=s.name;S.country=s.country;S.store=s.store;S.role=s.role||'BA';
+  document.getElementById('splash').style.display='none';
+  var app=document.getElementById('app');app.style.display='flex';app.style.flexDirection='column';
+  initUI(s.name,s.ini||s.name.substring(0,2).toUpperCase(),s.country,s.store);
+  buildAll();return true;
+}
+
+function logout(){
+  lsSet('session',null);
+  document.getElementById('splash').style.display='flex';
+  document.getElementById('app').style.display='none';
+  if(S.role==='ADMIN')document.getElementById('admin-menu').style.display='none';
+  S.basket=[];S.role='BA';selRole('BA');
+  document.getElementById('ln-name').value='';
+  document.getElementById('ln-country').value='';
+  document.getElementById('ln-store').innerHTML='<option>Select country first…</option>';
+  nav('dash');
+}
+
+// ═══════════════════════════════════════════════════
+// NAV
+// ═══════════════════════════════════════════════════
+function nav(id){
+  document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+  var pg=document.getElementById('pg-'+id);if(pg)pg.classList.add('active');
+  ['dash','clients','txn','inv','more'].forEach(n=>{
+    var el=document.getElementById('bn-'+n);
+    if(el)el.classList.toggle('active',n===id);
+  });
+  document.getElementById('content-area').scrollTo(0,0);
+  if(id==='clients')renderClients();
+  if(id==='inv')renderInv();
+  if(id==='msgs')renderMsgs();
+}
+
+// ═══════════════════════════════════════════════════
+// DRAWERS
+// ═══════════════════════════════════════════════════
+function openD(id){document.getElementById(id).classList.add('open');}
+function closeD(id){document.getElementById(id).classList.remove('open');}
+function closeIfBg(e,id){if(e.target===document.getElementById(id))closeD(id);}
+
+// ═══════════════════════════════════════════════════
+// BUILD ALL
+// ═══════════════════════════════════════════════════
+function buildAll(){
+  buildChart();buildBdays();buildStockAlertsDash();buildStoreSwitcher();
+  populateAdjProd();updateInvKPIs();renderClients();renderInv();renderMsgs();
+  document.getElementById('prof-clients').textContent=getClients().length;
+}
+
+// ═══════════════════════════════════════════════════
+// CHART
+// ═══════════════════════════════════════════════════
+function buildChart(){
+  var el=document.getElementById('dash-chart');if(!el)return;
+  var d=['M','T','W','T','F','S','S'];
+  var v=[38,44,36,51,58,63,42];
+  var mx=Math.max(...v);
+  el.innerHTML=d.map((day,i)=>{
+    var h=Math.round((v[i]/mx)*78);
+    var bg=i===6?'var(--sage)':i===4||i===5?'var(--foam)':'var(--veil)';
+    return`<div class="bc-col"><div style="font-size:9px;color:var(--text-lt);font-weight:600;">${v[i]}k</div><div style="flex:1;display:flex;align-items:flex-end;width:100%;"><div class="bc-bar" style="height:${h}px;background:${bg};"></div></div><div class="bc-lbl">${day}</div></div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════
+// BIRTHDAYS
+// ═══════════════════════════════════════════════════
+function buildBdays(){
+  var el=document.getElementById('bday-list');if(!el)return;
+  var all=getClients();
+  var now=new Date();var mo=now.getMonth()+1;var dy=now.getDate();
+  var bdays=all.filter(c=>{
+    if(!c.dob)return false;
+    var d=new Date(c.dob);var cm=d.getMonth()+1;var cd=d.getDate();
+    var diff=(cm-mo)*30+(cd-dy);return diff>=0&&diff<=7;
+  });
+  // always show demos if no real ones
+  if(bdays.length===0){
+    el.innerHTML=`
+      <div class="row"><div class="av">HM</div><div style="flex:1;padding-left:8px;"><div style="font-size:13px;font-weight:500;">Hessa Al Mansouri</div><div style="font-size:11px;color:var(--text-xs);">Dubai Mall · 🎂 11 May</div></div><button class="btn-wa btn-sm" onclick="openD('d-compose')"><i class="ti ti-brand-whatsapp"></i></button></div>
+      <div class="row"><div class="av">NK</div><div style="flex:1;padding-left:8px;"><div style="font-size:13px;font-weight:500;">Noura Al Khalidi</div><div style="font-size:11px;color:var(--text-xs);">Riyadh Park · 🎂 12 May</div></div><button class="btn-wa btn-sm" onclick="openD('d-compose')"><i class="ti ti-brand-whatsapp"></i></button></div>`;
+    return;
+  }
+  el.innerHTML=bdays.map(c=>{
+    var d=new Date(c.dob);
+    return`<div class="row"><div class="av">${c.initials||'??'}</div><div style="flex:1;padding-left:8px;"><div style="font-size:13px;font-weight:500;">${c.firstName} ${c.lastName}</div><div style="font-size:11px;color:var(--text-xs);">${c.store} · 🎂 ${d.getDate()} ${d.toLocaleString('default',{month:'short'})}</div></div><button class="btn-wa btn-sm" onclick="openD('d-compose')"><i class="ti ti-brand-whatsapp"></i></button></div>`;
+  }).join('');
+}
+
+// ═══════════════════════════════════════════════════
+// STOCK ALERTS DASHBOARD
+// ═══════════════════════════════════════════════════
+function buildStockAlertsDash(){
+  var el=document.getElementById('stock-alerts-dash');if(!el)return;
+  var inv=getInv();
+  var low=inv.filter(p=>p.stock<=5).sort((a,b)=>a.stock-b.stock);
+  if(!low.length){el.innerHTML='<div style="font-size:13px;color:var(--text-xs);padding:8px 0;">✓ All products well stocked</div>';return;}
+  el.innerHTML=low.map(p=>`
+    <div class="row">
+      <div style="width:34px;height:34px;background:var(--red-lt);border-radius:8px;display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;">📦</div>
+      <div style="flex:1;padding-left:8px;"><div style="font-size:13px;font-weight:500;">${p.name}</div><div style="font-size:11px;color:var(--text-xs);">${p.sku}</div></div>
+      <span class="badge br">${p.stock} left</span>
+    </div>`).join('');
+}
+
+// ═══════════════════════════════════════════════════
+// STORE SWITCHER
+// ═══════════════════════════════════════════════════
+function buildStoreSwitcher(){
+  var el=document.getElementById('store-list-d');if(!el)return;
+  var all=[];
+  Object.entries(STORES_MAP).forEach(([ctry,stores])=>stores.forEach(s=>all.push({ctry,s})));
+  el.innerHTML=all.map(({ctry,s})=>`
+    <div class="row" style="cursor:pointer;" onclick="switchStore('${s}','${ctry}')">
+      <div style="flex:1;"><div style="font-size:13px;font-weight:500;">${s}</div><div style="font-size:11px;color:var(--text-xs);">${ctry}</div></div>
+      <i class="ti ti-chevron-right" style="color:var(--text-xs);"></i>
+    </div>`).join('');
+}
+
+function switchStore(s,c){
+  S.store=s;S.country=c;
+  document.getElementById('tb-store').textContent=s;
+  document.getElementById('prof-store').textContent=s;
+  document.getElementById('dash-date').textContent=new Date().toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})+ ' · '+s;
+  var sess=lsGet('session')||{};sess.store=s;sess.country=c;lsSet('session',sess);
+  closeD('d-store');toast('Switched to '+s);
+}
+
+// ═══════════════════════════════════════════════════
+// CLIENTS
+// ═══════════════════════════════════════════════════
+var clientFilter={q:'',seg:''};
+
+function renderClients(){
+  var all=getClients();
+  var q=clientFilter.q.toLowerCase();var seg=clientFilter.seg;
+  var filtered=all.filter(c=>{
+    var matchQ=!q||(c.firstName+' '+c.lastName+c.phone).toLowerCase().includes(q);
+    var matchS=!seg||c.segment===seg;
+    return matchQ&&matchS;
+  });
+  var el=document.getElementById('clients-list');if(!el)return;
+  var sc=document.getElementById('client-count');if(sc)sc.textContent=all.length+' clients · '+filtered.length+' shown';
+  if(!filtered.length){
+    el.innerHTML='<div class="card" style="text-align:center;padding:28px;color:var(--text-xs);">No clients found.<br><br><button class="btn btn-p" onclick="nav(\'newclient\')">+ Add First Client</button></div>';
+    return;
+  }
+  var bm={VIP:'bo',VVIP:'bo',Regular:'bt',New:'bb'};
+  el.innerHTML=filtered.map((c,i)=>`
+    <div class="card" style="padding:14px;cursor:pointer;margin-bottom:10px;" onclick="openClient(${i})">
+      <div style="display:flex;align-items:center;gap:10px;">
+        <div class="av ${c.segment==='VIP'||c.segment==='VVIP'?'g':''}">${c.initials||'??'}</div>
+        <div style="flex:1;">
+          <div style="font-weight:600;font-size:13px;">${c.firstName} ${c.lastName}</div>
+          <div style="font-size:11px;color:var(--text-xs);">${c.phone} · ${c.store}</div>
+        </div>
+        <span class="badge ${bm[c.segment]||'bx'}">${c.segment}</span>
+      </div>
+      <div style="display:flex;gap:14px;margin-top:10px;font-size:11px;color:var(--text-xs);">
+        <span>🧴 ${c.skinType}</span>
+        <span>🌍 ${c.country}</span>
+        <span>📅 DOB: ${c.dob||'—'}</span>
+      </div>
+    </div>`).join('');
+  document.getElementById('prof-clients').textContent=all.length;
+}
+
+function searchClients(q){clientFilter.q=q;renderClients();}
+function filterSeg(seg,el){
+  clientFilter.seg=seg;
+  document.querySelectorAll('#pg-clients .chip').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');renderClients();
+}
+
+function openClient(idx){
+  var all=getClients();var c=all[idx];if(!c)return;
+  S.selClient=c;
+  document.getElementById('dc-av').textContent=c.initials||'??';
+  document.getElementById('dc-name').textContent=c.firstName+' '+c.lastName;
+  document.getElementById('dc-sub').textContent=(c.segment||'Client')+' · '+c.store;
+  document.getElementById('dc-body').innerHTML=`
+    <div class="row"><div style="font-size:11px;color:var(--text-xs);width:100px;">Mobile</div><div style="font-size:13px;">${c.phone}</div></div>
+    <div class="row"><div style="font-size:11px;color:var(--text-xs);width:100px;">Email</div><div style="font-size:13px;">${c.email||'—'}</div></div>
+    <div class="row"><div style="font-size:11px;color:var(--text-xs);width:100px;">Birthday</div><div style="font-size:13px;">${c.dob||'—'}</div></div>
+    <div class="row"><div style="font-size:11px;color:var(--text-xs);width:100px;">Nationality</div><div style="font-size:13px;">${c.nationality||'—'}</div></div>
+    <div class="row"><div style="font-size:11px;color:var(--text-xs);width:100px;">Skin Type</div><div style="font-size:13px;">${c.skinType||'—'}</div></div>
+    <div class="row"><div style="font-size:11px;color:var(--text-xs);width:100px;">Concern</div><div style="font-size:13px;">${c.concern||'—'}</div></div>
+    <div class="row"><div style="font-size:11px;color:var(--text-xs);width:100px;">Fragrance</div><div style="font-size:13px;">${c.fragFamily||'—'}</div></div>
+    <div class="row"><div style="font-size:11px;color:var(--text-xs);width:100px;">Store</div><div style="font-size:13px;">${c.store}</div></div>
+    ${c.notes?`<div style="background:var(--pearl);border-radius:var(--r);padding:12px;margin-top:12px;"><div style="font-size:10px;letter-spacing:2px;text-transform:uppercase;color:var(--text-xs);margin-bottom:6px;">BA Notes</div><div style="font-size:13px;line-height:1.65;">${c.notes}</div></div>`:''}`;
+  openD('d-client');
+}
+
+function openWA(){
+  if(!S.selClient)return;
+  var phone=S.selClient.phone.replace(/\s/g,'').replace('+','');
+  var msg=encodeURIComponent('Dear '+S.selClient.firstName+', thank you for being a valued La Mer client. We look forward to your next visit. La Mer GCC 🌿');
+  window.open('https://wa.me/'+phone+'?text='+msg,'_blank');
+}
+
+// ═══════════════════════════════════════════════════
+// NEW CLIENT
+// ═══════════════════════════════════════════════════
+function saveClient(){
+  var fn=document.getElementById('nc-fn').value.trim();
+  var ln=document.getElementById('nc-ln').value.trim();
+  var phone=document.getElementById('nc-phone').value.trim();
+  if(!fn||!phone){toast('Please enter first name and mobile number');return;}
+  var client={
+    id:Date.now(),
+    firstName:fn,lastName:ln,
+    initials:(fn[0]+(ln[0]||'')).toUpperCase(),
+    phone:phone,
+    email:document.getElementById('nc-email').value.trim(),
+    dob:document.getElementById('nc-dob').value,
+    gender:document.getElementById('nc-gender').value,
+    nationality:document.getElementById('nc-nat').value,
+    language:document.getElementById('nc-lang').value,
+    skinType:document.getElementById('nc-skin').value,
+    concern:document.getElementById('nc-concern').value,
+    fragFamily:document.getElementById('nc-frag').value,
+    fragIntensity:document.getElementById('nc-fint').value,
+    allergy:document.getElementById('nc-allergy').value,
+    country:document.getElementById('nc-ctry').value,
+    store:document.getElementById('nc-store').value,
+    segment:document.getElementById('nc-seg').value,
+    source:document.getElementById('nc-src').value,
+    waOptIn:document.getElementById('nc-wa').value,
+    emailOptIn:document.getElementById('nc-em').value,
+    notes:document.getElementById('nc-notes').value,
+    createdAt:new Date().toISOString(),
+    createdBy:S.name,
+    ltv:0,visits:0
+  };
+  var all=getClients();all.push(client);saveClients(all);
+  buildBdays();
+  document.getElementById('prof-clients').textContent=all.length;
+  // clear form
+  ['nc-fn','nc-ln','nc-phone','nc-email','nc-dob','nc-allergy','nc-notes'].forEach(id=>{var el=document.getElementById(id);if(el)el.value='';});
+  toast('✓ Client saved — '+fn+' '+ln);
+  nav('clients');
+}
+
+// ═══════════════════════════════════════════════════
+// TRANSACTION
+// ═══════════════════════════════════════════════════
+var txnClient=null;
+
+function txnSearchClient(q){
+  var el=document.getElementById('txn-client-result');if(!el)return;
+  if(!q){el.innerHTML='';return;}
+  var all=getClients();
+  var r=all.filter(c=>(c.firstName+' '+c.lastName+c.phone).toLowerCase().includes(q.toLowerCase())).slice(0,4);
+  if(!r.length){el.innerHTML='<div style="font-size:12px;color:var(--text-xs);padding:6px 0;">No clients found</div>';return;}
+  el.innerHTML=r.map((c,i)=>`
+    <div class="row" style="cursor:pointer;" onclick="selectTxnClient(${all.indexOf(c)})">
+      <div class="av">${c.initials}</div>
+      <div style="flex:1;padding-left:8px;"><div style="font-size:13px;font-weight:500;">${c.firstName} ${c.lastName}</div><div style="font-size:11px;color:var(--text-xs);">${c.phone}</div></div>
+      <span class="badge ${c.segment==='VIP'?'bo':'bt'}">${c.segment}</span>
+    </div>`).join('');
+}
+
+function selectTxnClient(idx){
+  txnClient=getClients()[idx];
+  var el=document.getElementById('txn-client-result');
+  if(el)el.innerHTML=`<div style="background:var(--pearl);border-radius:var(--r);padding:10px 12px;display:flex;align-items:center;gap:10px;"><div class="av">${txnClient.initials}</div><div><div style="font-weight:600;font-size:13px;">${txnClient.firstName} ${txnClient.lastName}</div><div style="font-size:11px;color:var(--text-xs);">Selected ✓</div></div><button style="margin-left:auto;background:none;border:none;font-size:18px;color:var(--text-xs);cursor:pointer;" onclick="clearTxnClient()">×</button></div>`;
+  var si=document.getElementById('txn-client-search');if(si)si.value='';
+}
+function clearTxnClient(){txnClient=null;document.getElementById('txn-client-result').innerHTML='';}
+
+function addToBasket(){
+  var sel=document.getElementById('txn-prod');
+  var qty=parseInt(document.getElementById('txn-qty').value)||1;
+  if(!sel||!sel.value)return;
+  var parts=sel.value.split('|');
+  var existing=S.basket.find(b=>b.name===parts[0]);
+  if(existing)existing.qty+=qty;
+  else S.basket.push({name:parts[0],price:parseInt(parts[1]),qty:qty});
+  renderBasket();sel.value='';
+  document.getElementById('txn-qty').value='1';
+}
+
+function renderBasket(){
+  var el=document.getElementById('basket-items');
+  var tot=document.getElementById('basket-total');
+  if(!el)return;
+  if(!S.basket.length){
+    el.innerHTML='<div style="text-align:center;padding:14px;color:var(--text-xs);font-size:13px;">Basket is empty</div>';
+    if(tot)tot.textContent='AED 0';return;
+  }
+  el.innerHTML=S.basket.map((item,i)=>`
+    <div class="row">
+      <div style="flex:1;font-size:13px;font-weight:500;">${item.name}</div>
+      <div style="display:flex;align-items:center;gap:8px;">
+        <button style="background:var(--pearl);border:none;width:26px;height:26px;border-radius:6px;font-size:16px;cursor:pointer;" onclick="adjQty(${i},-1)">−</button>
+        <span style="font-size:13px;font-weight:600;min-width:20px;text-align:center;">${item.qty}</span>
+        <button style="background:var(--pearl);border:none;width:26px;height:26px;border-radius:6px;font-size:16px;cursor:pointer;" onclick="adjQty(${i},1)">+</button>
+        <span style="font-weight:600;font-size:13px;margin-left:4px;">AED ${(item.price*item.qty).toLocaleString()}</span>
+        <button style="background:none;border:none;cursor:pointer;color:var(--text-xs);font-size:18px;line-height:1;" onclick="removeItem(${i})">×</button>
+      </div>
+    </div>`).join('');
+  var disc=parseInt(document.getElementById('txn-disc').value)||0;
+  var total=S.basket.reduce((a,b)=>a+b.price*b.qty,0);
+  var finalTotal=Math.round(total*(1-disc/100));
+  if(tot)tot.textContent='AED '+finalTotal.toLocaleString()+(disc>0?' ('+disc+'% off)':'');
+}
+
+function adjQty(i,d){
+  S.basket[i].qty=Math.max(1,S.basket[i].qty+d);renderBasket();
+}
+function removeItem(i){S.basket.splice(i,1);renderBasket();}
+
+function completeTxn(){
+  if(!S.basket.length){toast('Basket is empty');return;}
+  var disc=parseInt(document.getElementById('txn-disc').value)||0;
+  var total=S.basket.reduce((a,b)=>a+b.price*b.qty,0);
+  var finalTotal=Math.round(total*(1-disc/100));
+  var txn={
+    id:Date.now(),
+    clientName:txnClient?txnClient.firstName+' '+txnClient.lastName:'Walk-in',
+    clientId:txnClient?txnClient.id:null,
+    items:S.basket.slice(),
+    total:finalTotal,
+    discount:disc,
+    payment:document.getElementById('txn-pay').value,
+    service:document.getElementById('txn-svc').value,
+    notes:document.getElementById('txn-notes').value,
+    store:S.store,
+    ba:S.name,
+    date:new Date().toISOString()
+  };
+  var txns=getTxns();txns.push(txn);saveTxns(txns);
+  // update client LTV
+  if(txnClient){
+    var all=getClients();var idx=all.findIndex(c=>c.id===txnClient.id);
+    if(idx>=0){all[idx].ltv=(all[idx].ltv||0)+finalTotal;all[idx].visits=(all[idx].visits||0)+1;all[idx].lastVisit=new Date().toISOString();saveClients(all);}
+  }
+  S.basket=[];txnClient=null;
+  document.getElementById('txn-client-result').innerHTML='';
+  document.getElementById('txn-notes').value='';
+  renderBasket();
+  toast('✓ Transaction complete — AED '+finalTotal.toLocaleString());
+  nav('dash');
+}
+
+// ═══════════════════════════════════════════════════
+// INVENTORY
+// ═══════════════════════════════════════════════════
+function updateInvKPIs(){
+  var inv=getInv();
+  var el=document.getElementById('inv-units');if(el)el.textContent=inv.reduce((a,p)=>a+p.stock,0);
+  var lc=document.getElementById('inv-low-count');if(lc)lc.textContent=inv.filter(p=>p.stock<=5).length;
+}
+
+function velInfo(sold){
+  if(sold>=20)return{label:'🔥 Fast',color:'var(--sage)'};
+  if(sold>=10)return{label:'↗ Good',color:'var(--gold)'};
+  if(sold>=5)return{label:'→ Steady',color:'var(--mist)'};
+  return{label:'🐢 Slow',color:'var(--red)'};
+}
+function stockBadge(s){
+  if(s<=2)return`<span class="badge br">Critical — ${s}</span>`;
+  if(s<=5)return`<span class="badge br">Low — ${s}</span>`;
+  if(s<=10)return`<span class="badge bo">OK — ${s}</span>`;
+  return`<span class="badge bg">${s} units</span>`;
+}
+
+function renderInv(){
+  var inv=getInv();
+  var list=document.getElementById('inv-list');
+  var cats=document.getElementById('inv-cats');
+  if(S.invMode==='cats'){
+    if(list)list.style.display='none';
+    if(cats){cats.style.display='block';renderInvCats(inv);}
+    return;
+  }
+  if(cats)cats.style.display='none';
+  if(list)list.style.display='block';
+
+  var data=inv.slice();
+  if(S.invMode==='best')data.sort((a,b)=>b.soldMTD-a.soldMTD).splice(8);
+  else if(S.invMode==='slow')data=data.filter(p=>p.soldMTD<=4).sort((a,b)=>a.soldMTD-b.soldMTD);
+  else if(S.invMode==='low')data=data.filter(p=>p.stock<=5).sort((a,b)=>a.stock-b.stock);
+
+  if(!list)return;
+  if(!data.length){list.innerHTML='<div class="card" style="text-align:center;padding:24px;color:var(--text-xs);">No products in this filter</div>';return;}
+  list.innerHTML=data.map(p=>{
+    var v=velInfo(p.soldMTD);
+    return`<div class="card" style="padding:14px;margin-bottom:10px;">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px;">
+        <div style="flex:1;">
+          <div style="font-weight:600;font-size:13px;">${p.name}</div>
+          <div style="font-size:10px;color:var(--text-xs);margin-top:2px;">${p.sku} · <span class="cp">${p.cat}</span></div>
+        </div>
+        <div style="text-align:right;margin-left:10px;">${stockBadge(p.stock)}</div>
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;font-size:11px;">
+        <div><div style="color:var(--text-xs);">Price</div><div style="font-weight:600;">AED ${p.price.toLocaleString()}</div></div>
+        <div><div style="color:var(--text-xs);">Sold MTD</div><div style="font-weight:600;">${p.soldMTD} units</div></div>
+        <div><div style="color:var(--text-xs);">Velocity</div><div style="font-weight:600;color:${v.color};">${v.label}</div></div>
+      </div>
+      <div class="prog"><div class="prog-fill ${p.soldMTD<=4?'r':p.soldMTD<=10?'o':''}" style="width:${Math.min(100,Math.round(p.soldMTD/42*100))}%;"></div></div>
+      <div style="margin-top:8px;text-align:right;"><button class="btn btn-sm btn-g" onclick="openAdjFor(${p.id})"><i class="ti ti-adjustments"></i> Adjust Stock</button></div>
+    </div>`;
+  }).join('');
+  updateInvKPIs();
+}
+
+function renderInvCats(inv){
+  var el=document.getElementById('inv-cats');if(!el)return;
+  var cats={};
+  inv.forEach(p=>{
+    if(!cats[p.cat])cats[p.cat]={name:p.cat,skus:0,stock:0,sold:0,value:0};
+    cats[p.cat].skus++;cats[p.cat].stock+=p.stock;cats[p.cat].sold+=p.soldMTD;cats[p.cat].value+=p.stock*p.price;
+  });
+  var emoji={'Moisturiser':'💧','Serum':'✨','Eye Care':'👁️','Lotion':'🫧','Cleanser':'🌿','Body':'🌸','Fragrance':'🌺','Sets & Gifts':'🎁'};
+  var mx=Math.max(...Object.values(cats).map(c=>c.sold));
+  el.innerHTML=Object.values(cats).sort((a,b)=>b.sold-a.sold).map(c=>{
+    var pct=Math.round(c.sold/mx*100);var v=velInfo(c.sold/c.skus);
+    return`<div class="card" style="margin-bottom:10px;">
+      <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+        <div style="font-size:24px;">${emoji[c.name]||'📦'}</div>
+        <div style="flex:1;"><div style="font-weight:600;font-size:15px;">${c.name}</div><div style="font-size:11px;color:var(--text-xs);">${c.skus} SKUs</div></div>
+        <div style="font-family:'Cormorant Garamond',serif;font-size:22px;color:${v.color};">${c.sold}</div>
+      </div>
+      <div style="font-size:10px;color:var(--text-xs);margin-bottom:4px;">Units Sold MTD</div>
+      <div class="prog" style="margin-bottom:10px;"><div class="prog-fill ${c.sold/c.skus<=4?'r':c.sold/c.skus<=10?'o':''}" style="width:${pct}%;"></div></div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;font-size:11px;">
+        <div><div style="color:var(--text-xs);">Stock On Hand</div><div style="font-weight:600;">${c.stock} units</div></div>
+        <div><div style="color:var(--text-xs);">Stock Value</div><div style="font-weight:600;">AED ${(c.value/1000).toFixed(0)}k</div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function invFilter(mode,el){
+  S.invMode=mode;
+  document.querySelectorAll('#pg-inv .chip').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');renderInv();
+}
+
+function searchInv(q){
+  if(!q){renderInv();return;}
+  q=q.toLowerCase();
+  var inv=getInv();
+  var data=inv.filter(p=>p.name.toLowerCase().includes(q)||p.sku.toLowerCase().includes(q)||p.cat.toLowerCase().includes(q));
+  var list=document.getElementById('inv-list');if(!list)return;
+  list.innerHTML=data.map(p=>{
+    var v=velInfo(p.soldMTD);
+    return`<div class="card" style="padding:14px;margin-bottom:10px;">
+      <div style="display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px;">
+        <div style="flex:1;"><div style="font-weight:600;font-size:13px;">${p.name}</div><div style="font-size:10px;color:var(--text-xs);margin-top:2px;">${p.sku}</div></div>
+        ${stockBadge(p.stock)}
+      </div>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;font-size:11px;">
+        <div><div style="color:var(--text-xs);">Price</div><div style="font-weight:600;">AED ${p.price.toLocaleString()}</div></div>
+        <div><div style="color:var(--text-xs);">Sold MTD</div><div style="font-weight:600;">${p.soldMTD}</div></div>
+        <div><div style="color:var(--text-xs);">Velocity</div><div style="font-weight:600;color:${v.color};">${v.label}</div></div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+function populateAdjProd(){
+  var sel=document.getElementById('adj-prod');if(!sel)return;
+  var inv=getInv();
+  sel.innerHTML='<option value="">Select product…</option>'+inv.map(p=>`<option value="${p.id}">${p.name} (${p.stock} in stock)</option>`).join('');
+}
+
+function openAdjFor(id){
+  var sel=document.getElementById('adj-prod');
+  if(sel){for(var i=0;i<sel.options.length;i++){if(sel.options[i].value==id){sel.selectedIndex=i;break;}}}
+  openD('d-stock-adj');
+}
+
+function applyAdj(){
+  var id=parseInt(document.getElementById('adj-prod').value);
+  var units=parseInt(document.getElementById('adj-units').value)||0;
+  var type=document.getElementById('adj-type').value;
+  var inv=getInv();
+  var p=inv.find(x=>x.id===id);
+  if(!p){toast('Please select a product');return;}
+  if(type==='Receive Stock')p.stock+=units;
+  else if(type==='Transfer Out'||type==='Write-off')p.stock=Math.max(0,p.stock-units);
+  else p.stock=units;
+  saveInv(inv);
+  closeD('d-stock-adj');
+  renderInv();buildStockAlertsDash();updateInvKPIs();
+  populateAdjProd();
+  toast('✓ Stock updated — '+p.name);
+}
+
+// ═══════════════════════════════════════════════════
+// MESSAGES
+// ═══════════════════════════════════════════════════
+function renderMsgs(){
+  var el=document.getElementById('msgs-list');if(!el)return;
+  if(S.msgMode==='upcoming'){
+    el.innerHTML=`
+      <div class="card" style="margin-bottom:10px;"><div style="display:flex;align-items:center;justify-content:space-between;"><div><div style="font-weight:600;font-size:13px;">🎂 Hessa Al Mansouri</div><div style="font-size:11px;color:var(--text-xs);">Birthday · 11 May · Dubai Mall</div></div><div style="display:flex;gap:8px;align-items:center;"><span class="badge bg">Ready</span><button class="btn-wa btn-sm" onclick="openD('d-compose')"><i class="ti ti-brand-whatsapp"></i></button></div></div></div>
+      <div class="card" style="margin-bottom:10px;"><div style="display:flex;align-items:center;justify-content:space-between;"><div><div style="font-weight:600;font-size:13px;">🎂 Noura Al Khalidi</div><div style="font-size:11px;color:var(--text-xs);">Birthday · 12 May · Riyadh</div></div><div style="display:flex;gap:8px;align-items:center;"><span class="badge bg">Ready</span><button class="btn-wa btn-sm" onclick="openD('d-compose')"><i class="ti ti-brand-whatsapp"></i></button></div></div></div>
+      <div class="card" style="margin-bottom:10px;"><div style="display:flex;align-items:center;justify-content:space-between;"><div><div style="font-weight:600;font-size:13px;">🛍️ Rasha Taher</div><div style="font-size:11px;color:var(--text-xs);">30-Day Follow-up · 13 May</div></div><div style="display:flex;gap:8px;align-items:center;"><span class="badge bg">Ready</span><button class="btn btn-sm btn-g" onclick="openD('d-compose')">Preview</button></div></div></div>
+      <div class="card" style="margin-bottom:10px;"><div style="display:flex;align-items:center;justify-content:space-between;"><div><div style="font-weight:600;font-size:13px;">🌙 Eid Greetings — All GCC</div><div style="font-size:11px;color:var(--text-xs);">Occasion message · 26 May</div></div><div style="display:flex;gap:8px;align-items:center;"><span class="badge bo">Draft</span><button class="btn btn-sm btn-g" onclick="openD('d-compose')">Edit</button></div></div></div>`;
+  }else if(S.msgMode==='sent'){
+    el.innerHTML=`
+      <div class="card" style="margin-bottom:10px;"><div style="display:flex;align-items:center;justify-content:space-between;"><div><div style="font-weight:600;font-size:13px;">Salma A. — Birthday</div><div style="font-size:11px;color:var(--text-xs);">5 May 2026 · WhatsApp</div></div><span class="badge bg">Read ✓✓</span></div></div>
+      <div class="card" style="margin-bottom:10px;"><div style="display:flex;align-items:center;justify-content:space-between;"><div><div style="font-weight:600;font-size:13px;">Rana H. — Birthday</div><div style="font-size:11px;color:var(--text-xs);">1 May 2026 · WhatsApp</div></div><span class="badge bg">Read ✓✓</span></div></div>
+      <div class="card" style="margin-bottom:10px;"><div style="display:flex;align-items:center;justify-content:space-between;"><div><div style="font-weight:600;font-size:13px;">Fatma N. — Follow-up</div><div style="font-size:11px;color:var(--text-xs);">3 May 2026 · Email</div></div><span class="badge bx">Delivered</span></div></div>`;
+  }else{
+    el.innerHTML=Object.keys(TPLS).map(k=>`
+      <div class="card" style="margin-bottom:10px;"><div style="display:flex;align-items:center;justify-content:space-between;"><div style="flex:1;"><div style="font-weight:600;font-size:13px;">${k.charAt(0).toUpperCase()+k.slice(1).replace(/([A-Z])/g,' $1')}</div><div style="font-size:11px;color:var(--text-xs);margin-top:2px;">${TPLS[k].substring(0,60)||'Custom message'}…</div></div><button class="btn btn-sm btn-g" onclick="openD('d-compose')">Edit</button></div></div>`).join('');
+  }
+}
+
+function msgFilter(mode,el){
+  S.msgMode=mode;
+  document.querySelectorAll('#pg-msgs .chip').forEach(c=>c.classList.remove('on'));
+  el.classList.add('on');renderMsgs();
+}
+
+function loadTpl(sel){
+  var ta=document.getElementById('comp-msg');
+  var prev=document.getElementById('wa-prev');
+  var txt=TPLS[sel.value]||'';
+  if(ta)ta.value=txt;
+  if(prev)prev.textContent=txt.replace('[Name]','Hessa')||'Type your message above…';
+}
+
+function sendMsg(){
+  closeD('d-compose');
+  toast('✓ Message scheduled successfully');
+}
+
+// ═══════════════════════════════════════════════════
+// TOAST
+// ═══════════════════════════════════════════════════
+var toastTimer;
+function toast(msg){
+  var el=document.getElementById('toast-el');
+  el.textContent=msg;el.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer=setTimeout(()=>el.classList.remove('show'),2800);
+}
+
+// ═══════════════════════════════════════════════════
+// INIT
+// ═══════════════════════════════════════════════════
+window.addEventListener('load',()=>{
+  if(!autoLogin()){selRole('BA');}
+});
+</script>
+</body>
+</html>
